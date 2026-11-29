@@ -55,6 +55,7 @@
 
         home = [
           nix-index-database.homeModules.nix-index
+          sops-nix.homeManagerModules.sops
           spicetify-nix.homeManagerModules.default
         ];
       };

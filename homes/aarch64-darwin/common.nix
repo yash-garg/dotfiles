@@ -6,6 +6,8 @@
 }:
 with lib.${namespace};
 {
+  ${namespace}.opencode = enabled;
+
   profiles.${namespace} = {
     neovim = enabled;
     starship = enabled;
