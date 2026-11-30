@@ -389,6 +389,10 @@ in
 
   server = {
     address = "tcp://:${toString ports.authelia}/";
+    asset_path = builtins.path {
+      path = ./assets;
+      name = "authelia-assets";
+    };
     disable_healthcheck = true;
     endpoints.authz.forward-auth.implementation = "ForwardAuth";
   };
