@@ -21,12 +21,11 @@ in
     user.uid = 501;
 
     dock.persistentApps = [
-      "Rex Beta"
+      "Rex"
       "Spotify"
       "Discord"
       "Zen"
       "Obsidian"
-      "Grok Bot"
       "Infuse"
       "WhatsApp"
       "Telegram"
