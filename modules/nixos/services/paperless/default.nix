@@ -57,7 +57,7 @@ in
           PAPERLESS_DISABLE_REGULAR_LOGIN = true;
           PAPERLESS_URL = "https://paperless.${cfg.proxy.domain}";
           PAPERLESS_REDIRECT_LOGIN_TO_SSO = false;
-          PAPERLESS_OCR_SKIP_ARCHIVE_FILE = "always";
+          PAPERLESS_ARCHIVE_FILE_GENERATION = "never";
           PAPERLESS_WEBHOOKS_ALLOWED_SCHEMES = "https";
           PAPERLESS_ENABLE_HTTP_REMOTE_USER = true;
           PAPERLESS_HTTP_REMOTE_USER_HEADER_NAME = "HTTP_REMOTE_USER";
@@ -65,6 +65,7 @@ in
           PAPERLESS_USE_X_FORWARD_HOST = true;
           PAPERLESS_USE_X_FORWARD_PORT = true;
           PAPERLESS_TRUSTED_PROXIES = trustedProxies.commaSeparated;
+          PAPERLESS_ALLOWED_HOSTS = "quasar.turtle-lake.ts.net,10.0.20.248";
         };
       };
 
