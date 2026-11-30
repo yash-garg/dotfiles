@@ -91,7 +91,7 @@ in
         REMOVE_OLD_MODS = "TRUE";
         MAX_PLAYERS = "2";
         USE_AIKAR_FLAGS = "TRUE";
-        VANILLATWEAKS_SHARECODE = "bmipN5,SLs3nU";
+        VANILLATWEAKS_SHARECODE = "jTLFIU,SLs3nU";
         LOG_TIMESTAMP = "TRUE";
         TZ = "Asia/Kolkata";
         MODRINTH_DOWNLOAD_DEPENDENCIES = "required";
