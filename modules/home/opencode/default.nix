@@ -84,7 +84,8 @@ in
             },
             "mcp": {
               "servers": {
-                "context7": { "type": "remote", "url": "https://mcp.context7.com/mcp" }
+                "context7": { "type": "remote", "url": "https://mcp.context7.com/mcp" },
+                "tripsy":   { "type": "remote", "url": "https://mcp.tripsy.app" }
               }
             }
           }
