@@ -15,6 +15,7 @@ let
     "obsidian"
     "orbstack"
     "raycast"
+    "solidcraft"
     "spotify"
   ]
   ++ cfg.additionalCasks;
