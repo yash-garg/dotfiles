@@ -1,7 +1,7 @@
 {
   "uid": "security-sso",
   "title": "Security / SSO sign-ins",
-  "description": "Authelia on Zenith. Each counter measures a factor check. One sign-in can use more than one factor. Totals are Prometheus estimates over the selected period.",
+  "description": "Authelia on Zenith. A sign-in can use multiple factors. Failed checks come from journal events. Successful totals are Prometheus estimates.",
   "schemaVersion": 39,
   "tags": [
     "homelab",
@@ -67,10 +67,10 @@
       "id": 2,
       "type": "stat",
       "title": "Password checks failed",
-      "description": "Estimated checks over the selected range. A healthy scrape with no matching counter shows zero.",
+      "description": "First-factor password failures recorded by Authelia in the selected time range. A recent journal heartbeat enables the zero baseline.",
       "datasource": {
-        "type": "prometheus",
-        "uid": "P39F6AB1B48D495ED"
+        "type": "loki",
+        "uid": "P05E1C5AAD89DB206"
       },
       "gridPos": {
         "x": 6,
@@ -81,9 +81,8 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(increase(authelia_authn{job=\"authelia\",success=\"false\"}[$__range])) or (0 * (max(up{job=\"authelia\"}) == 1))",
-          "instant": true,
-          "range": false
+          "expr": "sum(count_over_time({job=\"journal\",unit=\"authelia-main.service\"} |= \"Unsuccessful 1FA authentication attempt by user \" | json msg=\"msg\" | __error__=\"\" | msg=~\"Unsuccessful 1FA authentication attempt by user .*\" | drop msg [$__range])) or (0 * sum(count_over_time({job=\"journal\",unit=\"monitoring-heartbeat.service\"} |= \"journal heartbeat\" [15m])))",
+          "queryType": "instant"
         }
       ],
       "fieldConfig": {
@@ -275,10 +274,10 @@
       "id": 6,
       "type": "timeseries",
       "title": "Failed checks by factor",
-      "description": "Checks per second converted to checks per minute. Second-factor series are labeled by method.",
+      "description": "Logged failures per interval. 1FA is the initial password check. Method names come from Authelia.",
       "datasource": {
-        "type": "prometheus",
-        "uid": "P39F6AB1B48D495ED"
+        "type": "loki",
+        "uid": "P05E1C5AAD89DB206"
       },
       "gridPos": {
         "x": 12,
@@ -289,34 +288,28 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "60 * sum(rate(authelia_authn{job=\"authelia\",success=\"false\"}[$__rate_interval]))",
-          "instant": false,
-          "range": true,
-          "legendFormat": "Password"
-        },
-        {
-          "refId": "B",
-          "expr": "60 * sum(rate(authelia_authn_passkey{job=\"authelia\",success=\"false\"}[$__rate_interval]))",
-          "instant": false,
-          "range": true,
-          "legendFormat": "Passkey"
-        },
-        {
-          "refId": "C",
-          "expr": "60 * sum by (type) (rate(authelia_authn_second_factor{job=\"authelia\",success=\"false\"}[$__rate_interval]))",
-          "instant": false,
-          "range": true,
-          "legendFormat": "2FA · {{type}}"
+          "expr": "sum by (factor) (count_over_time({job=\"journal\",unit=\"authelia-main.service\"} |= \"Unsuccessful \" | json msg=\"msg\" | __error__=\"\" | line_format \"{{.msg}}\" | regexp `^Unsuccessful (?P<factor>[^ ]+) authentication attempt by user ` | factor!=\"\" | keep factor [$__interval]))",
+          "queryType": "range",
+          "legendFormat": "{{factor}}"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "cpm",
-          "min": 0
+          "unit": "short",
+          "min": 0,
+          "decimals": 0,
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 65,
+            "stacking": {
+              "mode": "normal",
+              "group": "failures"
+            }
+          }
         },
         "overrides": []
       },
-      "interval": "5m",
+      "interval": "1m",
       "options": {
         "legend": {
           "displayMode": "list",

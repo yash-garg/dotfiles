@@ -199,7 +199,8 @@
           "expr": "8 * rate(ifHCInOctets{job=\"mikrotik\",ifName=~\"${interface:regex}\"}[$__rate_interval])",
           "instant": false,
           "range": true,
-          "legendFormat": "{{ifName}}"
+          "legendFormat": "{{ifName}}",
+          "interval": "30s"
         }
       ],
       "fieldConfig": {
@@ -209,7 +210,6 @@
         },
         "overrides": []
       },
-      "interval": "5m",
       "options": {
         "legend": {
           "displayMode": "list",
@@ -243,7 +243,8 @@
           "expr": "8 * rate(ifHCOutOctets{job=\"mikrotik\",ifName=~\"${interface:regex}\"}[$__rate_interval])",
           "instant": false,
           "range": true,
-          "legendFormat": "{{ifName}}"
+          "legendFormat": "{{ifName}}",
+          "interval": "30s"
         }
       ],
       "fieldConfig": {
@@ -253,7 +254,6 @@
         },
         "overrides": []
       },
-      "interval": "5m",
       "options": {
         "legend": {
           "displayMode": "list",
