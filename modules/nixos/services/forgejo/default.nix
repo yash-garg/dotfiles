@@ -24,7 +24,10 @@ in
           createDatabase = true;
         };
         package = pkgs.forgejo.overrideAttrs (old: {
-          patches = (old.patches or [ ]) ++ [ ./public-branch-browsing.patch ];
+          patches = (old.patches or [ ]) ++ [
+            ./public-branch-browsing.patch
+            ./single-provider-signin.patch
+          ];
         });
         settings = {
           actions.ENABLED = false;

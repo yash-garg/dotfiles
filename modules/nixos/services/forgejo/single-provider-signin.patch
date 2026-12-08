@@ -1,0 +1,17 @@
+--- a/routers/web/auth/auth.go
++++ b/routers/web/auth/auth.go
+@@ -188,6 +188,14 @@ func SignIn(ctx *context.Context) {
+ 		ctx.ServerError("UserSignIn", err)
+ 		return
+ 	}
++
++	// CheckAutoLogin already saved the return URL. Show the usual page when
++	// there is a message to read or another way to sign in.
++	if !setting.Service.EnableInternalSignIn && !setting.Service.EnableOpenIDSignIn &&
++		len(oauth2Providers) == 1 && ctx.GetSiteCookie(context.CookieNameFlash) == "" {
++		ctx.Redirect(setting.AppSubURL + "/user/oauth2/" + url.PathEscape(oauth2Providers[0].DisplayName()))
++		return
++	}
+ 	ctx.Data["OAuth2Providers"] = oauth2Providers
+ 	ctx.Data["Title"] = ctx.Tr("sign_in")
+ 	ctx.Data["SignInLink"] = setting.AppSubURL + "/user/login"
