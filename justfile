@@ -37,18 +37,3 @@ check flake:
 
 update-keys:
     fd --hidden . secrets -t f -x sops updatekeys -y {}
-
-# Run on Zenith before switching away from the original Gatus environment file.
-import-gatus-pushover:
-    #!/usr/bin/env bash
-    set -euo pipefail
-    dest=secrets/pushover.env
-    [[ ! -e "$dest" ]] || { echo "$dest already exists" >&2; exit 1; }
-    tmp=$(mktemp "${dest}.XXXXXX")
-    trap 'rm -f "$tmp"' EXIT
-    sudo awk '
-        /^PUSHOVER_API_TOKEN=.+$/ { token++; print }
-        /^PUSHOVER_USER_KEY=.+$/  { user++; print }
-        END { if (token != 1 || user != 1) exit 1 }
-    ' /run/secrets/gatus-env | sops encrypt --filename-override "$dest" > "$tmp"
-    ln "$tmp" "$dest"

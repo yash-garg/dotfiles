@@ -90,6 +90,12 @@ in
       format = "dotenv";
     };
 
+    sops.secrets.pushover-env = {
+      sopsFile = lib.dots.get-file "secrets/pushover.env";
+      format = "dotenv";
+      restartUnits = [ "alertmanager.service" ];
+    };
+
     services = {
       alloy = mkIf cfg.alloy.enable {
         inherit (cfg.alloy) enable;

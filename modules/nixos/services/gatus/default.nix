@@ -73,6 +73,12 @@ in
   };
 
   config = mkIf cfg.enable {
+    sops.secrets.pushover-env = {
+      sopsFile = lib.dots.get-file "secrets/pushover.env";
+      format = "dotenv";
+      restartUnits = [ "gatus.service" ];
+    };
+
     services = {
       gatus = enabled // {
         environmentFile = config.sops.secrets.pushover-env.path;
