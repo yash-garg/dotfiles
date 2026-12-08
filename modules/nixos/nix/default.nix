@@ -1,5 +1,4 @@
 {
-  config,
   lib,
   pkgs,
   namespace,
@@ -14,7 +13,6 @@ with lib.${namespace};
   };
 
   programs.nh = enabled // {
-    clean.enable = config.${namespace}.server.enable;
     flake = "$HOME/dotfiles";
   };
 
