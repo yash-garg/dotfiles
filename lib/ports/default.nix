@@ -11,6 +11,7 @@
     bentopdf = 9008;
     caddy = 9009;
     calibre = 9010;
+    sftpgo = 9011;
     crowdsec = 9012;
     exporters = {
       authelia = 9013;

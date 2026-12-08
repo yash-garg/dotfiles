@@ -170,6 +170,12 @@ in
                 "nvr.${homeDomain}"
               ];
             };
+            sftpgo = {
+              address = "http://${quasar}:${toString ports.caddy}";
+              hosts = [ "fs.${homeDomain}" ];
+              # Large uploads can stream for minutes before the first response.
+              readTimeout = "0";
+            };
             vortex = {
               address = "http://vortex.${tailnet}:${toString ports.caddy}";
               hosts = [ "map.${homeDomain}" ];
@@ -305,6 +311,16 @@ in
               name = "Radarr";
               group = "DEL";
               url = "http://${quasar}:${toString ports.radarr}";
+            };
+            sftpgo = {
+              name = "SFTPGo";
+              group = "DEL";
+              url = "https://fs.${homeDomain}/healthz";
+              maxResponseTimeMs = 5000;
+              extraConditions = [
+                "[STATUS] == 200"
+                "[BODY] == ok"
+              ];
             };
             sonarr = {
               name = "Sonarr";

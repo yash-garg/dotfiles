@@ -87,6 +87,7 @@ in
     immich = "immich_access";
     jellyfin = "jellyfin_access";
     mealie = "mealie_access";
+    sftpgo = "internal_two_factor";
     vaultwarden = null;
   };
 }

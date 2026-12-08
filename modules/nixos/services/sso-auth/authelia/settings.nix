@@ -204,6 +204,20 @@ in
           token_endpoint_auth_method = "client_secret_post";
         }
         {
+          client_id = "sftpgo";
+          client_name = "SFTPGo";
+          client_secret = "$pbkdf2-sha512$310000$x4UFJijov1GpayHXCCOupA$a9jjgI4Jmv836CdcRagSNNC4Dg9BsCX5nU23niLUX9m5GTQx94DOHJnuwzjNYHo/vlCoL9L0b7JDY/1z4VkcOQ";
+          public = false;
+          claims_policy = "default";
+          grant_types = [ "authorization_code" ];
+          redirect_uris = [ "https://fs.${domain}/web/oidc/redirect" ];
+          scopes = [
+            "openid"
+            "profile"
+          ];
+          token_endpoint_auth_method = "client_secret_basic";
+        }
+        {
           client_id = "vaultwarden";
           client_name = "Vaultwarden";
           client_secret = "$pbkdf2-sha512$310000$HRXDjiBb5D0JmS0AgD8dSA$wQt2nwSwKjtW3o6a5PtkvVilo//AyAuDh2ncMpyeiBSZlUBDZswQ79x.9MoHWK6uJmcVsRQxZu4icTomW2tceQ";

@@ -14,7 +14,7 @@ creation_rules:
     key_groups:
       - age: [*personal, *zenith]
 
-  - path_regex: ^secrets/((frigate|mealie|miniflux|paperless)\.env|(asterisk|immich|qui|snmp-auth|users/quasar)\.yaml)$
+  - path_regex: ^secrets/((frigate|mealie|miniflux|paperless)\.env|(asterisk|immich|qui|sftpgo|snmp-auth|users/quasar)\.yaml)$
     key_groups:
       - age: [*personal, *quasar]
 

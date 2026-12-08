@@ -143,6 +143,32 @@ in
 
       ripe-probe = enabled;
 
+      sftpgo = enabled // {
+        uid = 32011; # stable identity for the NAS ACLs
+        extraGroups = [
+          "users"
+          config.dots.services.arr-stack.group
+        ];
+        users.yash = "writers";
+        shares = {
+          books = "/mnt/books";
+          documents = "/mnt/documents/documents/originals";
+          downloads = "/mnt/downloads";
+          media = "/mnt/media";
+          photos = "/mnt/photos";
+        };
+        # /media is a virtual parent for three separately mounted NFS paths.
+        writablePaths = with config.dots.services.sftpgo.shares; [
+          books
+          documents
+          downloads
+          photos
+          "${media}/main/movies"
+          "${media}/main/tv"
+          "${media}/samsung"
+        ];
+      };
+
       ssh = enabled;
 
       rex.loginServer = {
