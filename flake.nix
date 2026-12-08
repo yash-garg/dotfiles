@@ -15,7 +15,6 @@
       extraOverlays =
         with inputs;
         [
-          copyparty.overlays.default
           nur.overlays.default
         ]
         ++ (import ./lib/autoload/overlays.nix {
@@ -39,7 +38,6 @@
         ];
 
         nixos = [
-          copyparty.nixosModules.default
           disko.nixosModules.disko
           golink.nixosModules.default
           lanzaboote.nixosModules.lanzaboote
@@ -122,10 +120,6 @@
 
     catppuccin-starship.url = "github:catppuccin/starship";
     catppuccin-starship.flake = false;
-
-    copyparty.url = "github:9001/copyparty";
-    copyparty.inputs.nixpkgs.follows = "nixpkgs";
-    copyparty.inputs.flake-utils.follows = "flake-utils";
 
     darwin.url = "github:nix-darwin/nix-darwin/master";
     darwin.inputs.nixpkgs.follows = "nixpkgs";

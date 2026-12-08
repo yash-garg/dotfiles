@@ -119,29 +119,6 @@
         "type": "github"
       }
     },
-    "copyparty": {
-      "inputs": {
-        "flake-utils": [
-          "flake-utils"
-        ],
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1796425312,
-        "narHash": "sha256-N//xK8HsSQQ587+3cSwtUX4ZqjUrvrR32EP4xPX+72k=",
-        "owner": "9001",
-        "repo": "copyparty",
-        "rev": "b12efdf2a424cecaecb9e6a4e140c9ac046a37f1",
-        "type": "github"
-      },
-      "original": {
-        "owner": "9001",
-        "repo": "copyparty",
-        "type": "github"
-      }
-    },
     "crane": {
       "locked": {
         "lastModified": 1754269165,
@@ -757,7 +734,6 @@
         "asterisk-jio": "asterisk-jio",
         "base16-schemes": "base16-schemes",
         "catppuccin-starship": "catppuccin-starship",
-        "copyparty": "copyparty",
         "darwin": "darwin",
         "deploy-rs": "deploy-rs",
         "devshell": "devshell",

@@ -68,48 +68,6 @@ in
         mediaDir = "/mnt/books";
       };
 
-      copyparty = enabled // {
-        user = "yash";
-        group = "users";
-        waitForMounts = [
-          "mnt-books.mount"
-          "mnt-documents.mount"
-          "mnt-media-main-movies.mount"
-          "mnt-media-main-tv.mount"
-          "mnt-media-samsung.mount"
-          "mnt-photos.mount"
-        ];
-        volumes =
-          let
-            defaultAccess = {
-              r = "@acct";
-              wmda = "yash";
-            };
-          in
-          {
-            "/books" = {
-              path = "/mnt/books";
-              access = defaultAccess;
-            };
-            "/documents" = {
-              path = "/mnt/documents/documents/originals";
-              access = defaultAccess;
-            };
-            "/downloads" = {
-              path = "/mnt/downloads";
-              access = defaultAccess;
-            };
-            "/media" = {
-              path = "/mnt/media";
-              access = defaultAccess;
-            };
-            "/photos" = {
-              path = "/mnt/photos";
-              access = defaultAccess;
-            };
-          };
-      };
-
       frigate =
         let
           rtspUrl =
