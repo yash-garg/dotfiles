@@ -29,7 +29,7 @@ let
       }
       // lib.mapAttrs' (name: _: lib.nameValuePair "/${name}" permissions) cfg.shares;
       filters = {
-        web_client = [ "shares-disabled" ];
+        web_client = lib.optional (name != "writers") "shares-disabled";
         # Dotfiles include the old server's history on these volumes.
         file_patterns = [
           {
