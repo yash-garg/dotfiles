@@ -1,6 +1,21 @@
 # PostgreSQL rollout and recovery
 
-Quasar runs PostgreSQL 16 and Zenith runs PostgreSQL 18. Applications connect through Unix sockets as their service users. Use `sudo -u postgres psql -X -d postgres` for cluster administration.
+Quasar and Zenith target PostgreSQL 19. The previous generation used PostgreSQL 16 on Quasar and 18 on Zenith. Applications connect through Unix sockets as their service users. Use `sudo -u postgres psql -X -d postgres` for cluster administration.
+
+## Migrate an existing cluster to 19
+
+1. Rehearse the restore from an off-host backup and run the application checks for that host. Record the source server version, data directory, database locales, tablespaces and installed extensions. Quasar needs pgvector and VectorChord. [Application compatibility and restore checks](pg19-compatibility.md)
+2. Build the new server alongside the running generation. From this checkout on the target host, run the following command to obtain the PG19 package with that host's extensions.
+
+   ```sh
+   nix build --print-out-paths --out-link ./postgres19 ".#nixosConfigurations.$(hostname -s).config.services.postgresql.finalPackage"
+   ```
+
+3. At cutover, stop application writes and background workers. Keep them stopped through the final dump, restore and switch. Use the new package's `pg_dumpall` against the **old** server and protect the dump as a database backup. Preserve the source cluster and application files.
+4. As `postgres`, initialize a staging directory such as `/var/lib/postgresql/.restore-19` with the source encoding and locale settings. Start the packaged `postgres` on a private Unix socket with TCP disabled. On Quasar preload `vchord.so`. Restore the final dump using the PG19 `psql` pointed at the staging socket. Check the restore log, owners, row counts and extension versions. Use separate restore locations for any custom tablespaces.
+5. Stop the staging server cleanly. Move the verified directory to `/var/lib/postgresql/19` on the same filesystem while that destination is absent. Switch to the new NixOS generation and verify the server version and data directory before reopening writes. Once writes resume, returning to the old cluster requires reconciling those writes. [PostgreSQL major upgrade guide](https://www.postgresql.org/docs/19/upgrading.html)
+
+The NixOS switch checks the target's `PG_VERSION` before stopping services. PostgreSQL repeats the check before initialization on boot. An existing versioned cluster beside an uninitialized target blocks startup. A fresh host can initialize normally. The check reads the version marker, so keep the restore in its staging directory until data verification is complete.
 
 ## Before switching a host
 
@@ -19,6 +34,7 @@ Quasar runs PostgreSQL 16 and Zenith runs PostgreSQL 18. Applications connect th
 ## Check the switched host
 
 ```sh
+sudo -u postgres psql -X -d postgres -c 'SHOW server_version' -c 'SHOW data_directory'
 sudo -u postgres psql -X -d postgres -c 'SHOW listen_addresses'
 sudo -u postgres psql -X -d postgres -c 'TABLE pg_hba_file_rules'
 sudo -u postgres-exporter psql -X -d postgres -c 'SELECT current_user'
@@ -33,6 +49,6 @@ The nightly Restic job requires a fresh `postgresqlBackup.service` dump and runs
 
 ## Rehearse a restore
 
-Restore the chosen snapshot into a private directory and load its `all.sql` into a fresh, isolated PostgreSQL instance of the same major version. Use `postgres` as the bootstrap superuser and install the source cluster's extensions first. Quasar requires pgvector and VectorChord with the matching preload setting. A full `pg_dumpall` includes a `CREATE ROLE postgres` statement, so replay on a freshly initialized cluster normally reports that this role already exists. Review the restore log for every other error, including grants and extensions.
+Restore the chosen snapshot into a private directory and load its `all.sql` into a fresh, isolated PostgreSQL instance. Use the source major for a recovery drill or PG19 for an upgrade rehearsal. Use `postgres` as the bootstrap superuser and install the source cluster's extensions first. Quasar requires pgvector and VectorChord with the matching preload setting. A full `pg_dumpall` includes a `CREATE ROLE postgres` statement, so replay on a freshly initialized cluster normally reports that this role already exists. Review the restore log for every other error, including grants and extensions.
 
 Verify database owners, a representative application record, the exporter's `pg_monitor` membership and the matching application files. Measure recovery time using the off-host snapshot. [PostgreSQL cluster dumps](https://www.postgresql.org/docs/18/app-pg-dumpall.html)

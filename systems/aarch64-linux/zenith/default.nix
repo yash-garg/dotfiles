@@ -367,6 +367,7 @@ in
         };
 
         postgres = enabled // {
+          package = pkgs.postgresql_19;
           backup = enabled;
         };
 

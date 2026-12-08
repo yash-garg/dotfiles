@@ -10,6 +10,23 @@ with lib.${namespace};
 let
   srv = config.${namespace}.services;
   cfg = srv.postgres;
+  pg = config.services.postgresql;
+  checkClusterVersion = ''
+    dataDir=${escapeShellArg pg.dataDir}
+    if [[ -e "$dataDir/PG_VERSION" ]]; then
+      if [[ "$(<"$dataDir/PG_VERSION")" != ${escapeShellArg pg.package.psqlSchema} ]]; then
+        echo "Expected PostgreSQL ${pg.package.psqlSchema} in $dataDir. Check the cluster version before switching." >&2
+        exit 1
+      fi
+    else
+      for cluster in ${escapeShellArg (builtins.dirOf pg.dataDir)}/[0-9]*; do
+        if [[ -f "$cluster/PG_VERSION" ]]; then
+          echo "Found PostgreSQL data in $cluster. Migrate it to $dataDir before switching." >&2
+          exit 1
+        fi
+      done
+    fi
+  '';
   exporterUser = "postgres-exporter";
   appOwners = filter (user: user.ensureDBOwnership) config.services.postgresql.ensureUsers;
   quoteIdentifier = name: "\"${replaceStrings [ "\"" ] [ "\"\"" ] name}\"";
@@ -90,6 +107,14 @@ in
         }
       );
     };
+
+    # Check before activation stops the old server and before initdb on a direct boot.
+    system.preSwitchChecks.postgresql = ''
+      if [[ "$2" != dry-activate ]]; then
+        ${checkClusterVersion}
+      fi
+    '';
+    systemd.services.postgresql.preStart = mkBefore checkClusterVersion;
 
     systemd.services.postgresql-setup.script = mkAfter ''
       psql -X --dbname=postgres --set=ON_ERROR_STOP=1 --single-transaction --file=- <<'SQL'
