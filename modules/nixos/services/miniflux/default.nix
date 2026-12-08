@@ -24,7 +24,6 @@ in
       format = "dotenv";
     };
 
-    networking.firewall.allowedTCPPorts = [ ports.miniflux ];
     services = {
       miniflux = enabled // {
         adminCredentialsFile = config.sops.secrets.miniflux-env.path;
@@ -55,7 +54,7 @@ in
 
     dots.services.caddy.services.rss = mkIf cfg.proxy.enable {
       inherit (cfg.proxy) domain;
-      upstream = config.services.miniflux.config.LISTEN_ADDR;
+      upstream = "127.0.0.1:${toString ports.miniflux}";
     };
   };
 }

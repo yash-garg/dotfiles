@@ -273,7 +273,7 @@ in
             minecraft-map = {
               name = "Minecraft Map";
               group = "BOM";
-              url = "http://${vortex}:${toString ports.pl3xmap}";
+              url = "http://${vortex}:${toString ports.caddy}/healthz/map";
             };
             paperless = {
               name = "Paperless NGX";

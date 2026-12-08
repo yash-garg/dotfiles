@@ -31,7 +31,7 @@ in
         inherit (cfg) port;
         ip = "0.0.0.0";
       };
-      openFirewall = true;
+      openFirewall = false;
       options = {
         calibreLibrary = cfg.mediaDir;
         enableBookUploading = true;

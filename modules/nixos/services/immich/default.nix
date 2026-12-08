@@ -67,7 +67,7 @@ in
           IMMICH_TELEMETRY_INCLUDE = "all";
           IMMICH_TRUSTED_PROXIES = trustedProxies.commaSeparated;
         };
-        openFirewall = true;
+        openFirewall = false;
         machine-learning = enabled // {
           host = "127.0.0.1";
           port = ports.immich.machine-learning;

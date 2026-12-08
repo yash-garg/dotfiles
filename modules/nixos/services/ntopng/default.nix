@@ -13,16 +13,13 @@ in
   options.${namespace}.services.ntopng = {
     enable = mkEnableOption "ntopng: Network Traffic Analysis";
     domain = mkOpt types.str "ipx.ovh" "The domain to serve ntopng on";
-    openFirewall = mkBoolOpt true "Open the firewall for ntopng";
+    openFirewall = mkBoolOpt true "Open the firewall for the ntopng flow collector";
     port = mkOpt types.int ports.ntopng.webui "The port for ntopng";
   };
 
   config = mkIf cfg.enable {
     networking.firewall = mkIf cfg.openFirewall {
-      allowedTCPPorts = [
-        cfg.port
-        ports.ntopng.ipfix
-      ];
+      allowedTCPPorts = [ ports.ntopng.ipfix ];
       allowedUDPPorts = [ ports.ntopng.ipfix ];
     };
 

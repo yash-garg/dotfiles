@@ -37,10 +37,7 @@ in
 
   config = mkIf cfg.enable {
     networking.firewall = {
-      allowedTCPPorts = [
-        cfg.port
-        ports.pl3xmap
-      ];
+      allowedTCPPorts = [ cfg.port ];
       allowedUDPPorts = [ cfg.port ];
     };
 
@@ -68,7 +65,7 @@ in
 
     dots.services.caddy.services.map = mkIf cfg.proxy.enable {
       inherit (cfg.proxy) domain;
-      upstream = "localhost:${toString ports.pl3xmap}";
+      upstream = "127.0.0.1:${toString ports.pl3xmap}";
     };
 
     virtualisation.oci-containers.containers.minecraft-server = {
@@ -130,7 +127,7 @@ in
       ports = [
         "${toString cfg.port}:25565"
         "127.0.0.1:${toString ports.exporters.minecraft}:25585"
-        "${toString ports.pl3xmap}:8080"
+        "127.0.0.1:${toString ports.pl3xmap}:8080"
       ];
       log-driver = "journald";
       volumes = [ "${cfg.dataDir}:/data:rw" ];

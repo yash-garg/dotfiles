@@ -52,11 +52,11 @@ in
       bazarr = enabled // {
         inherit (cfg) group;
         listenPort = ports.bazarr;
-        openFirewall = true;
+        openFirewall = false;
       };
 
       prowlarr = enabled // {
-        openFirewall = true;
+        openFirewall = false;
         settings = {
           auth.authenticationMethod = "External";
           server.port = ports.prowlarr;
@@ -65,7 +65,7 @@ in
 
       radarr = enabled // {
         inherit (cfg) group;
-        openFirewall = true;
+        openFirewall = false;
         settings = {
           auth.authenticationMethod = "External";
           server.port = ports.radarr;
@@ -74,7 +74,7 @@ in
 
       sonarr = enabled // {
         inherit (cfg) group;
-        openFirewall = true;
+        openFirewall = false;
         settings = {
           auth.authenticationMethod = "External";
           server.port = ports.sonarr;

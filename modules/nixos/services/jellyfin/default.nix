@@ -27,14 +27,9 @@ in
   };
 
   config = mkIf cfg.enable {
-    networking.firewall.allowedTCPPorts = [ ports.jellyfin ];
-
     services = {
       jellyfin = enabled // {
         inherit (cfg) user group;
-        # cfg.openFirewall only opens jellyfin's hardcoded default ports
-        # (8096/8920), not the InternalHttpPort set below, so open the real
-        # port ourselves instead.
         openFirewall = false;
       };
 

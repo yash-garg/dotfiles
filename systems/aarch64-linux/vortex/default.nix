@@ -9,6 +9,7 @@ with lib;
 with lib.${namespace};
 let
   hostName = "vortex";
+  tailnetHost = "${hostName}.${config.dots.services.tailscale.tailnet}";
 in
 {
   imports = [
@@ -79,6 +80,26 @@ in
 
     virtualisation = enabled;
   };
+
+  # Gatus only needs the map's HTTP status over Tailscale.
+  services.caddy.extraConfig = ''
+    http://${tailnetHost}:${toString ports.caddy} {
+      @mapCheck {
+        method GET
+        path /healthz/map
+        remote_ip 100.64.0.0/10 fd7a:115c:a1e0::/48
+      }
+      route {
+        reverse_proxy @mapCheck 127.0.0.1:${toString ports.pl3xmap} {
+          rewrite /
+          handle_response {
+            respond "" {rp.status_code}
+          }
+        }
+        respond 404
+      }
+    }
+  '';
 
   users.users.yash = {
     isNormalUser = true;
