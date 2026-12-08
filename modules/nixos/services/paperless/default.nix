@@ -45,7 +45,6 @@ in
           ;
         address = "0.0.0.0";
         configureTika = false;
-        consumptionDirIsPublic = true;
         database.createLocally = true;
         environmentFile = config.sops.secrets.paperless-env.path;
         port = ports.paperless-ngx;
@@ -84,6 +83,8 @@ in
       upstream = "localhost:${toString ports.paperless-ngx}";
     };
 
+    systemd.tmpfiles.settings."10-paperless".${config.services.paperless.consumptionDir}.d.mode =
+      "0700";
     systemd.tmpfiles.rules = [
       "d ${cfg.dataDir} 0775 ${cfg.user} ${cfg.group} -"
       "d ${cfg.mediaDir} 0775 ${cfg.user} ${cfg.group} -"
