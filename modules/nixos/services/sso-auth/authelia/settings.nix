@@ -361,7 +361,7 @@ in
   };
 
   log = {
-    level = "debug";
+    level = "info";
     format = "json";
     keep_stdout = true;
   };
@@ -415,7 +415,7 @@ in
   totp = {
     disable = false;
     issuer = domain;
-    disable_reuse_security_policy = true;
+    disable_reuse_security_policy = false;
   };
 
   webauthn = {

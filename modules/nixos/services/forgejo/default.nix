@@ -65,6 +65,7 @@ in
             HTTP_PORT = ports.forgejo;
           };
           service = {
+            REQUIRE_SIGNIN_VIEW = true;
             DISABLE_REGISTRATION = true;
             ALLOW_ONLY_EXTERNAL_REGISTRATION = true;
             ENABLE_INTERNAL_SIGNIN = false;

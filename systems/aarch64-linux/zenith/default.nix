@@ -169,7 +169,7 @@ in
             forgejo = {
               name = "Forgejo";
               group = "BOM";
-              url = "http://localhost:${toString ports.forgejo}";
+              url = "http://localhost:${toString ports.forgejo}/api/healthz";
             };
             grafana = {
               name = "Grafana";
