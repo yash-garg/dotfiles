@@ -15,19 +15,19 @@ let
     "list"
     "download"
   ];
-  group = name: permissions: {
+  group = name: shareNames: permissions: {
     inherit name;
-    virtual_folders = lib.mapAttrsToList (name: _: {
+    virtual_folders = map (name: {
       inherit name;
       virtual_path = "/${name}";
       quota_size = -1;
       quota_files = -1;
-    }) cfg.shares;
+    }) shareNames;
     user_settings = {
       permissions = {
         "/" = [ "list" ];
       }
-      // lib.mapAttrs' (name: _: lib.nameValuePair "/${name}" permissions) cfg.shares;
+      // genAttrs (map (name: "/${name}") shareNames) (_: permissions);
       filters = {
         web_client = lib.optional (name != "writers") "shares-disabled";
         # Dotfiles include the old server's history on these volumes.
@@ -63,6 +63,9 @@ in
     shares =
       mkOpt (types.attrsOf types.externalPath) { }
         "Local directories keyed by WebClient folder name";
+    readerShares = mkOpt (types.listOf (
+      types.enum (attrNames cfg.shares)
+    )) [ ] "Shares that members of the readers group can list and download";
     writablePaths =
       mkOpt (types.listOf types.externalPath) (attrValues cfg.shares)
         "Directories to mount before startup and allow writes to inside the service sandbox";
@@ -143,8 +146,8 @@ in
         ];
         folders = lib.mapAttrsToList (name: mapped_path: { inherit name mapped_path; }) cfg.shares;
         groups = [
-          (group "readers" readPermissions)
-          (group "writers" (
+          (group "readers" cfg.readerShares readPermissions)
+          (group "writers" (attrNames cfg.shares) (
             readPermissions
             ++ [
               "upload"

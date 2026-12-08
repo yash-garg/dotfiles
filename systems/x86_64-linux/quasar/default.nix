@@ -157,6 +157,11 @@ in
           media = "/mnt/media";
           photos = "/mnt/photos";
         };
+        readerShares = [
+          "books"
+          "downloads"
+          "media"
+        ];
         # /media is a virtual parent for three separately mounted NFS paths.
         writablePaths = with config.dots.services.sftpgo.shares; [
           books
