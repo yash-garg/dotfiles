@@ -35,7 +35,15 @@ let
     "2c0f:f248::/32"
   ];
 
-  allTrustedProxies = trustedProxies.list ++ cloudflareIPs;
+  # Publish the address Caddy derived for this connection on every proxy hop.
+  clientHeaders = ''
+    header_up X-Forwarded-For {client_ip}
+    header_up X-Real-IP {client_ip}
+    header_up X-Forwarded-Host {host}
+    header_up -Forwarded
+    header_up -CF-Connecting-IP
+    header_up -True-Client-IP
+  '';
 
   # Common utilities
   normalizeUpstream = u: if hasPrefix "http://" u || hasPrefix "https://" u then u else "http://${u}";
@@ -88,6 +96,7 @@ let
       forward_auth ${authHost} {
         uri /api/authz/forward-auth
         copy_headers Remote-User Remote-Groups Remote-Email Remote-Name
+        ${clientHeaders}
         header_up X-Forwarded-Proto https
       }
     '';
@@ -128,28 +137,30 @@ let
       hasMultiple = svc.fallback != null;
       upstreams = if hasMultiple then "${upstream} ${normalizeUpstream svc.fallback}" else upstream;
 
-      # Internal mode uses forwarded headers; others use direct
-      headers =
-        if mode == "internal" then
-          ''
-            header_up Host {host}
-            header_up X-Real-IP {http.request.header.X-Real-IP}
-            header_up X-Forwarded-Proto {http.request.header.X-Forwarded-Proto}
-          ''
-        else
-          ''
-            header_up Host {host}
-            header_up X-Real-IP {remote_host}
-            header_up X-Forwarded-Proto {scheme}
-          '';
+      headers = ''
+        header_up Host {host}
+        ${clientHeaders}
+        header_up X-Forwarded-Proto ${if mode == "internal" then "https" else "{scheme}"}
+      '';
 
       handleContent = ''
-        ${optionalString (svc.redirectRoot != null) ''
-          @root path /
-          redir @root ${svc.redirectRoot} permanent
-        ''}
-        ${optionalString (cfg.auth.enable && svc.auth) forwardAuthSnippet}
-        ${mkReverseProxy { inherit upstreams headers hasMultiple; }}
+        route {
+          # Only Authelia may provide identity. WSGI also normalizes underscores.
+          request_header -Remote-User
+          request_header -Remote-Email
+          request_header -Remote-Groups
+          request_header -Remote-Name
+          request_header -Remote_User
+          request_header -Remote_Email
+          request_header -Remote_Groups
+          request_header -Remote_Name
+          ${optionalString (svc.redirectRoot != null) ''
+            @root path /
+            redir @root ${svc.redirectRoot} permanent
+          ''}
+          ${optionalString (cfg.auth.enable && svc.auth) forwardAuthSnippet}
+          ${mkReverseProxy { inherit upstreams headers hasMultiple; }}
+        }
       '';
     in
     if mode == "site" then
@@ -166,7 +177,7 @@ let
         }
       '';
 
-  # Server proxy for ingress (Ares -> backends)
+  # Server proxy for ingress (Zenith -> backend Caddy)
   mkServerProxy =
     name: srv:
     let
@@ -177,7 +188,7 @@ let
 
       headers = ''
         header_up Host {host}
-        header_up X-Real-IP {remote_host}
+        ${clientHeaders}
         header_up X-Forwarded-Proto {scheme}
         ${optionalString hasMultiple failoverOpts}
       '';
@@ -311,7 +322,9 @@ in
     internal = {
       enable = mkBoolOpt false "Enable internal HTTP listener for proxied traffic";
       port = mkOpt types.int ports.caddy "Internal HTTP port";
-      trustedProxies = mkOpt (types.listOf types.str) [ ] "Additional trusted proxy IPs";
+      trustedProxies =
+        mkOpt (types.listOf types.str) [ ]
+          "Verified proxy addresses allowed to supply client IPs to the internal listener";
     };
 
     servers = mkOpt (types.attrsOf serverSubmodule) { } "Backend servers for ingress";
@@ -354,9 +367,18 @@ in
           acme_dns cloudflare {env.CF_DNS_API_TOKEN}
           email spam@${cfg.domain}
           metrics
-          servers {
-            trusted_proxies static ${concatStringsSep " " (allTrustedProxies ++ cfg.internal.trustedProxies)}
+          servers :443 {
+            trusted_proxies static ${concatStringsSep " " cloudflareIPs}
+            client_ip_headers CF-Connecting-IP
+            trusted_proxies_strict
           }
+          ${optionalString cfg.internal.enable ''
+            servers :${toString cfg.internal.port} {
+              trusted_proxies static 127.0.0.1/32 ::1/128 ${concatStringsSep " " cfg.internal.trustedProxies}
+              client_ip_headers X-Forwarded-For
+              trusted_proxies_strict
+            }
+          ''}
         '';
         logFormat = ''
           output file /var/log/caddy/caddy_main.log {
