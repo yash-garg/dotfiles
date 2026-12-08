@@ -10,6 +10,7 @@
     bentopdf = 9008;
     caddy = 9009;
     calibre = 9010;
+    changedetection = 9074;
     sftpgo = 9011;
     crowdsec = 9012;
     exporters = {

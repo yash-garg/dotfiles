@@ -159,6 +159,7 @@ in
                 "books.${homeDomain}"
                 "meals.${homeDomain}"
                 "rss.${homeDomain}"
+                "watch.${homeDomain}"
                 "paperless.${homeDomain}"
                 "stream.${homeDomain}"
                 "qbit.${homeDomain}"
@@ -209,6 +210,13 @@ in
               group = "Quasar";
               url = "http://${quasar}:${toString ports.calibre}";
             };
+            changedetection =
+              (queryCheck "changedetection.io" (prometheusQuery quasar)
+                ''node_systemd_unit_state{alias="node-exporter",name="changedetection-io.service",state="active"} == 1''
+              )
+              // {
+                group = "Quasar";
+              };
             forgejo = {
               name = "Forgejo";
               group = "Zenith";

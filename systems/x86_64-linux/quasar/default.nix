@@ -68,6 +68,8 @@ in
         mediaDir = "/mnt/books";
       };
 
+      changedetection = enabled;
+
       frigate =
         let
           rtspUrl =
