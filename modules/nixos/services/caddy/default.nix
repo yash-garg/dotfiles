@@ -67,9 +67,9 @@ let
       usesTls ? false,
       isWebSocket ? false,
       tlsVersion ? "2",
+      readTimeout ? "10s",
     }:
     let
-      timeout = if isWebSocket then "0" else "10s";
       tlsConfig = optionalString usesTls ''
         tls
         tls_insecure_skip_verify
@@ -79,8 +79,8 @@ let
     ''
       transport http {
         ${tlsConfig}
-        read_timeout ${timeout}
-        write_timeout ${timeout}
+        read_timeout ${if isWebSocket then "0" else readTimeout}
+        write_timeout ${if isWebSocket then "0" else "10s"}
         dial_timeout 3s
         keepalive 30s
         keepalive_idle_conns 10
@@ -219,6 +219,7 @@ let
           ${headers}
           ${mkTimeoutOpts {
             inherit usesTls;
+            inherit (srv) readTimeout;
             tlsVersion = "2";
           }}
         }
@@ -332,6 +333,7 @@ let
       address = mkOpt types.str "" "Primary upstream address";
       fallback = mkOpt (types.nullOr types.str) null "Fallback upstream address";
       hosts = mkOpt (types.listOf types.str) [ ] "Hostnames to route";
+      readTimeout = mkOpt types.str "10s" "Maximum wait for a read from the HTTP upstream";
     };
   };
 in

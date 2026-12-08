@@ -45,7 +45,6 @@ in
   };
 
   config = mkIf cfg.enable {
-    networking.firewall.allowedTCPPorts = [ cfg.port ];
     services = {
       copyparty = enabled // {
         inherit (cfg)
@@ -56,7 +55,7 @@ in
           ;
         mkHashWrapper = true;
         settings = {
-          i = "0.0.0.0";
+          i = "127.0.0.1";
           p = toString cfg.port;
           theme = 2;
           e2dsa = true;
@@ -66,11 +65,41 @@ in
           shr = "/share";
           no-robots = true;
           idp-h-usr = "Remote-User";
-          xff-src = "127.0.0.0/16";
+          idp-store = 2;
+          xff-src = "127.0.0.1/32";
           xff-hdr = "X-Forwarded-For";
           rproxy = 1;
         }
         // cfg.extraSettings;
+      };
+
+      prometheus = mkIf config.services.prometheus.enable {
+        exporters.blackbox = enabled // {
+          listenAddress = "127.0.0.1";
+          configFile = (pkgs.formats.yaml { }).generate "blackbox.yml" {
+            modules.copyparty = {
+              prober = "http";
+              http = {
+                method = "HEAD";
+                valid_status_codes = [ 200 ];
+                follow_redirects = false;
+              };
+            };
+          };
+        };
+        scrapeConfigs = [
+          {
+            job_name = "copyparty";
+            metrics_path = "/probe";
+            params = {
+              module = [ "copyparty" ];
+              target = [ "http://127.0.0.1:${toString cfg.port}/.cpr/copyparty.gif" ];
+            };
+            static_configs = [
+              { targets = [ "127.0.0.1:${toString config.services.prometheus.exporters.blackbox.port}" ]; }
+            ];
+          }
+        ];
       };
     };
 
@@ -89,6 +118,11 @@ in
 
     users.groups = mkIf (cfg.group == "copyparty") {
       copyparty = { };
+    };
+
+    # The local HTTP probe only needs an ordinary TCP socket.
+    systemd.services.prometheus-blackbox-exporter = mkIf config.services.prometheus.enable {
+      serviceConfig.AmbientCapabilities = mkForce [ ];
     };
 
     # Make copyparty wait for mount units to be available

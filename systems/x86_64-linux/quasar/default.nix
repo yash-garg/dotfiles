@@ -82,7 +82,8 @@ in
         volumes =
           let
             defaultAccess = {
-              r.wmda = "yash";
+              r = "@acct";
+              wmda = "yash";
             };
           in
           {

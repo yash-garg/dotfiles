@@ -54,6 +54,10 @@ in
         inherit (config.${namespace}.services.tailscale) tailnet;
         nova = "nova.${tailnet}";
         quasar = "quasar.${tailnet}";
+        quasarCaddy = {
+          address = "http://[2405:201:4019:7033:5054:ff:fed0:31f1]:${toString ports.caddy}";
+          fallback = "http://${quasar}:${toString ports.caddy}";
+        };
         vortex = "vortex.${tailnet}";
         queryCheck = name: base: query: {
           inherit name;
@@ -151,13 +155,10 @@ in
                 "search.${homeDomain}"
               ];
             };
-            quasar = {
-              address = "http://[2405:201:4019:7033:5054:ff:fed0:31f1]:${toString ports.caddy}";
-              fallback = "http://quasar.${tailnet}:${toString ports.caddy}";
+            quasar = quasarCaddy // {
               hosts = [
                 "photos.${homeDomain}"
                 "books.${homeDomain}"
-                "fs.${homeDomain}"
                 "meals.${homeDomain}"
                 "ntop.${homeDomain}"
                 "rss.${homeDomain}"
@@ -170,6 +171,10 @@ in
                 "bazarr.${homeDomain}"
                 "nvr.${homeDomain}"
               ];
+            };
+            copyparty = quasarCaddy // {
+              hosts = [ "fs.${homeDomain}" ];
+              readTimeout = "30s";
             };
             vortex = {
               address = "http://vortex.${tailnet}:${toString ports.caddy}";
@@ -205,11 +210,11 @@ in
               group = "DEL";
               url = "http://${quasar}:${toString ports.calibre}";
             };
-            copyparty = {
-              name = "Copyparty";
-              group = "DEL";
-              url = "http://${quasar}:${toString ports.copyparty}";
-            };
+            copyparty =
+              (queryCheck "Copyparty" (prometheusQuery quasar) ''probe_success{job="copyparty"} == 1'')
+              // {
+                group = "DEL";
+              };
             forgejo = {
               name = "Forgejo";
               group = "BOM";
