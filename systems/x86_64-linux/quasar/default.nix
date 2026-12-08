@@ -244,7 +244,10 @@ in
         scrape_interval = "30s";
         metrics_path = "/snmp";
         params = {
-          module = [ "mikrotik" ];
+          module = [
+            "mikrotik"
+            "if_mib"
+          ];
           auth = [ "homelab_v2" ];
         };
         static_configs = [ { targets = [ "10.0.20.1" ]; } ];

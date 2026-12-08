@@ -15,6 +15,11 @@ loki.relabel "journal" {
     source_labels = ["__journal__hostname"]
     target_label  = "host"
   }
+
+  rule {
+    source_labels = ["__journal__transport"]
+    target_label  = "transport"
+  }
 }
 
 loki.source.journal "read" {

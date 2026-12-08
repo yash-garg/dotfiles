@@ -1,0 +1,460 @@
+{
+  "uid": "security-sso",
+  "title": "Security / SSO sign-ins",
+  "description": "Authelia on Zenith. Each counter measures a factor check. One sign-in can use more than one factor. Totals are Prometheus estimates over the selected period.",
+  "schemaVersion": 39,
+  "tags": [
+    "homelab",
+    "security"
+  ],
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "refresh": "1m",
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Password checks passed",
+      "description": "Estimated checks over the selected range. A healthy scrape with no matching counter shows zero.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "P39F6AB1B48D495ED"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(increase(authelia_authn{job=\"authelia\",success=\"true\"}[$__range])) or (0 * (max(up{job=\"authelia\"}) == 1))",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "noValue": "No data",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "green"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false,
+          "fields": ""
+        },
+        "orientation": "horizontal",
+        "graphMode": "none",
+        "colorMode": "value",
+        "textMode": "value"
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Password checks failed",
+      "description": "Estimated checks over the selected range. A healthy scrape with no matching counter shows zero.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "P39F6AB1B48D495ED"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(increase(authelia_authn{job=\"authelia\",success=\"false\"}[$__range])) or (0 * (max(up{job=\"authelia\"}) == 1))",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "noValue": "No data",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "orange"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false,
+          "fields": ""
+        },
+        "orientation": "horizontal",
+        "graphMode": "none",
+        "colorMode": "value",
+        "textMode": "value"
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Second factors passed",
+      "description": "Estimated checks over the selected range. A healthy scrape with no matching counter shows zero.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "P39F6AB1B48D495ED"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(increase(authelia_authn_second_factor{job=\"authelia\",success=\"true\"}[$__range])) or (0 * (max(up{job=\"authelia\"}) == 1))",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "noValue": "No data",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "green"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false,
+          "fields": ""
+        },
+        "orientation": "horizontal",
+        "graphMode": "none",
+        "colorMode": "value",
+        "textMode": "value"
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Passkey sign-ins passed",
+      "description": "Estimated checks over the selected range. A healthy scrape with no matching counter shows zero.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "P39F6AB1B48D495ED"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(increase(authelia_authn_passkey{job=\"authelia\",success=\"true\"}[$__range])) or (0 * (max(up{job=\"authelia\"}) == 1))",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "noValue": "No data",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "green"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false,
+          "fields": ""
+        },
+        "orientation": "horizontal",
+        "graphMode": "none",
+        "colorMode": "value",
+        "textMode": "value"
+      }
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Successful checks by factor",
+      "description": "Checks per second converted to checks per minute. Second-factor series are labeled by method.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "P39F6AB1B48D495ED"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "60 * sum(rate(authelia_authn{job=\"authelia\",success=\"true\"}[$__rate_interval]))",
+          "instant": false,
+          "range": true,
+          "legendFormat": "Password"
+        },
+        {
+          "refId": "B",
+          "expr": "60 * sum(rate(authelia_authn_passkey{job=\"authelia\",success=\"true\"}[$__rate_interval]))",
+          "instant": false,
+          "range": true,
+          "legendFormat": "Passkey"
+        },
+        {
+          "refId": "C",
+          "expr": "60 * sum by (type) (rate(authelia_authn_second_factor{job=\"authelia\",success=\"true\"}[$__rate_interval]))",
+          "instant": false,
+          "range": true,
+          "legendFormat": "2FA · {{type}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "cpm",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "interval": "5m",
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Failed checks by factor",
+      "description": "Checks per second converted to checks per minute. Second-factor series are labeled by method.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "P39F6AB1B48D495ED"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 4,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "60 * sum(rate(authelia_authn{job=\"authelia\",success=\"false\"}[$__rate_interval]))",
+          "instant": false,
+          "range": true,
+          "legendFormat": "Password"
+        },
+        {
+          "refId": "B",
+          "expr": "60 * sum(rate(authelia_authn_passkey{job=\"authelia\",success=\"false\"}[$__rate_interval]))",
+          "instant": false,
+          "range": true,
+          "legendFormat": "Passkey"
+        },
+        {
+          "refId": "C",
+          "expr": "60 * sum by (type) (rate(authelia_authn_second_factor{job=\"authelia\",success=\"false\"}[$__rate_interval]))",
+          "instant": false,
+          "range": true,
+          "legendFormat": "2FA · {{type}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "cpm",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "interval": "5m",
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Attempts during a ban",
+      "description": "Password and second-factor checks recorded while a ban was active. Each series is an estimated count per interval.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "P39F6AB1B48D495ED"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 12,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(increase(authelia_authn{job=\"authelia\",banned=\"true\"}[$__rate_interval]))",
+          "instant": false,
+          "range": true,
+          "legendFormat": "Password"
+        },
+        {
+          "refId": "B",
+          "expr": "sum(increase(authelia_authn_second_factor{job=\"authelia\",banned=\"true\"}[$__rate_interval]))",
+          "instant": false,
+          "range": true,
+          "legendFormat": "Second factor"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "interval": "5m",
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Authelia metrics collection",
+      "description": "A value of 1 means the Prometheus scrape succeeded; 0 means it failed.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "P39F6AB1B48D495ED"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 12,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max(up{job=\"authelia\"})",
+          "instant": false,
+          "range": true,
+          "legendFormat": "Scrape status"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "interval": "5m",
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 9,
+      "type": "logs",
+      "title": "Recent unsuccessful authentications",
+      "description": "Recorded Authelia failures. The success panels use counters because successful attempts are only logged at debug level.",
+      "datasource": {
+        "type": "loki",
+        "uid": "P05E1C5AAD89DB206"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 19,
+        "w": 24,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "{job=\"journal\",unit=\"authelia-main.service\"} |= \"Unsuccessful \" | json msg=\"msg\", source=\"remote_ip\" | __error__=\"\" | msg=~\"Unsuccessful .* authentication attempt by user .*\" | line_format \"{{.source}}  {{.msg}}\"",
+          "queryType": "range",
+          "maxLines": 150,
+          "direction": "backward"
+        }
+      ],
+      "options": {
+        "showTime": true,
+        "showLabels": false,
+        "wrapLogMessage": true,
+        "sortOrder": "Descending",
+        "enableLogDetails": true
+      }
+    }
+  ]
+}

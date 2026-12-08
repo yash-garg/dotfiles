@@ -1,0 +1,468 @@
+{
+  "uid": "security-firewall",
+  "title": "Security / Blocked ports",
+  "description": "New unicast TCP SYNs and UDP packets that reached the selected host firewall and missed its allow rules. Logging is limited separately per protocol to 3/s with a burst of 10. Counts are logged packets, including retransmits. Upstream router drops are outside this view.",
+  "schemaVersion": 39,
+  "tags": [
+    "homelab",
+    "security"
+  ],
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "refresh": "1m",
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Logged TCP refusals",
+      "description": "Logged packets in the selected period. Counts can understate traffic during a burst.",
+      "datasource": {
+        "type": "loki",
+        "uid": "${journal}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(count_over_time({job=\"journal\",transport=\"kernel\"} |= \"host firewall refused: \" |= \"PROTO=TCP \" [$__range])) or (0 * sum(count_over_time({job=\"journal\",unit=\"monitoring-heartbeat.service\"} |= \"journal heartbeat\" [15m])))",
+          "queryType": "instant"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "noValue": "No data",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "orange"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false,
+          "fields": ""
+        },
+        "orientation": "horizontal",
+        "graphMode": "none",
+        "colorMode": "value",
+        "textMode": "value"
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Logged UDP refusals",
+      "description": "Logged packets in the selected period. Counts can understate traffic during a burst.",
+      "datasource": {
+        "type": "loki",
+        "uid": "${journal}"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 8,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(count_over_time({job=\"journal\",transport=\"kernel\"} |= \"host firewall refused: \" |= \"PROTO=UDP \" [$__range])) or (0 * sum(count_over_time({job=\"journal\",unit=\"monitoring-heartbeat.service\"} |= \"journal heartbeat\" [15m])))",
+          "queryType": "instant"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "noValue": "No data",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "yellow"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false,
+          "fields": ""
+        },
+        "orientation": "horizontal",
+        "graphMode": "none",
+        "colorMode": "value",
+        "textMode": "value"
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Journal heartbeat",
+      "description": "The monitoring timer writes every five minutes. A missing heartbeat makes a quiet firewall inconclusive.",
+      "datasource": {
+        "type": "loki",
+        "uid": "${journal}"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 8,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(sum(count_over_time({job=\"journal\",unit=\"monitoring-heartbeat.service\"} |= \"journal heartbeat\" [15m]))) or vector(0)",
+          "queryType": "instant"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "noValue": "No data",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "green"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Missing",
+                  "color": "red"
+                }
+              }
+            },
+            {
+              "type": "range",
+              "options": {
+                "from": 1,
+                "to": 999999,
+                "result": {
+                  "text": "Receiving",
+                  "color": "green"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false,
+          "fields": ""
+        },
+        "orientation": "horizontal",
+        "graphMode": "none",
+        "colorMode": "value",
+        "textMode": "value"
+      }
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Logged refusals over time",
+      "description": "Packets per interval, grouped by protocol. Sampling starts independently on each host after deployment.",
+      "datasource": {
+        "type": "loki",
+        "uid": "${journal}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 24,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(count_over_time({job=\"journal\",transport=\"kernel\"} |= \"host firewall refused: \" |= \"PROTO=TCP \" [$__interval])) or (0 * sum(count_over_time({job=\"journal\",unit=\"monitoring-heartbeat.service\"} |= \"journal heartbeat\" [15m])))",
+          "queryType": "range",
+          "legendFormat": "TCP SYN"
+        },
+        {
+          "refId": "B",
+          "expr": "sum(count_over_time({job=\"journal\",transport=\"kernel\"} |= \"host firewall refused: \" |= \"PROTO=UDP \" [$__interval])) or (0 * sum(count_over_time({job=\"journal\",unit=\"monitoring-heartbeat.service\"} |= \"journal heartbeat\" [15m])))",
+          "queryType": "range",
+          "legendFormat": "UDP"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 65,
+            "stacking": {
+              "mode": "normal",
+              "group": "events"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "interval": "5m",
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 5,
+      "type": "table",
+      "title": "Most targeted destination ports",
+      "description": "Top 10 protocol/port pairs by logged packets. Port numbers are on the selected host.",
+      "datasource": {
+        "type": "loki",
+        "uid": "${journal}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 11,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "topk(10, sum by (proto, port) (count_over_time({job=\"journal\",transport=\"kernel\"} |= \"host firewall refused: \" | regexp `PROTO=(?P<proto>TCP|UDP) .*DPT=(?P<port>[0-9]+)\\b` | __error__=\"\" | port!=\"\" | keep proto, port [$__range])))",
+          "queryType": "instant"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Packets"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "short"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "sortBy": [
+          {
+            "displayName": "Packets",
+            "desc": true
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "proto",
+                "port",
+                "Value",
+                "Value #A"
+              ]
+            }
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "proto": 0,
+              "port": 1,
+              "Value": 2,
+              "Value #A": 3
+            },
+            "renameByName": {
+              "proto": "Protocol",
+              "port": "Port",
+              "Value": "Packets",
+              "Value #A": "Packets"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "table",
+      "title": "Most frequent source IPs",
+      "description": "Top 10 IPv4 or IPv6 source addresses across both protocols.",
+      "datasource": {
+        "type": "loki",
+        "uid": "${journal}"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 11,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "topk(10, sum by (source) (count_over_time({job=\"journal\",transport=\"kernel\"} |= \"host firewall refused: \" | regexp ` SRC=(?P<source>[^ ]+) ` | __error__=\"\" | source!=\"\" | keep source [$__range])))",
+          "queryType": "instant"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Packets"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "short"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "sortBy": [
+          {
+            "displayName": "Packets",
+            "desc": true
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "source",
+                "Value",
+                "Value #A"
+              ]
+            }
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "source": 0,
+              "Value": 1,
+              "Value #A": 2
+            },
+            "renameByName": {
+              "source": "Source IP",
+              "Value": "Packets",
+              "Value #A": "Packets"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "logs",
+      "title": "Recent blocked packets",
+      "description": "Inbound interface, source, destination and destination port. Expand an entry for journal details.",
+      "datasource": {
+        "type": "loki",
+        "uid": "${journal}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 18,
+        "w": 24,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "{job=\"journal\",transport=\"kernel\"} |= \"host firewall refused: \" | regexp `IN=(?P<iface>[^ ]+) .*SRC=(?P<src>[^ ]+) DST=(?P<dst>[^ ]+) .*PROTO=(?P<proto>TCP|UDP) .*DPT=(?P<port>[0-9]+)` | __error__=\"\" | port!=\"\" | line_format \"{{.iface}}  {{.src}} → {{.dst}}  {{.proto}}/{{.port}}\"",
+          "queryType": "range",
+          "maxLines": 150,
+          "direction": "backward"
+        }
+      ],
+      "options": {
+        "showTime": true,
+        "showLabels": false,
+        "wrapLogMessage": true,
+        "sortOrder": "Descending",
+        "enableLogDetails": true
+      }
+    }
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "journal",
+        "label": "Host journal",
+        "type": "datasource",
+        "query": "loki",
+        "regex": "/^Loki \\((?:zenith|quasar|vortex)\\)$/",
+        "current": {
+          "text": "Loki (zenith)",
+          "value": "P05E1C5AAD89DB206"
+        },
+        "refresh": 1,
+        "multi": false,
+        "includeAll": false
+      }
+    ]
+  }
+}

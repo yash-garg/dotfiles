@@ -1,0 +1,504 @@
+{
+  "uid": "homelab-caddy",
+  "title": "Caddy / HTTP traffic",
+  "description": "Completed access-log entries on the selected proxy. A request forwarded between hosts can appear on each hop. Request paths and headers are already redacted by the host configuration.",
+  "schemaVersion": 39,
+  "tags": [
+    "homelab",
+    "http"
+  ],
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "refresh": "1m",
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Requests served",
+      "description": "Matching access-log entries in the selected period. A recent journal heartbeat enables the zero baseline.",
+      "datasource": {
+        "type": "loki",
+        "uid": "${journal}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(count_over_time({job=\"journal\",unit=\"caddy.service\"} |= \"http.log.access\" [$__range])) or (0 * sum(count_over_time({job=\"journal\",unit=\"monitoring-heartbeat.service\"} |= \"journal heartbeat\" [15m])))",
+          "queryType": "instant"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "noValue": "No data",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false,
+          "fields": ""
+        },
+        "orientation": "horizontal",
+        "graphMode": "none",
+        "colorMode": "value",
+        "textMode": "value"
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Client errors · 4xx",
+      "description": "Matching access-log entries in the selected period. A recent journal heartbeat enables the zero baseline.",
+      "datasource": {
+        "type": "loki",
+        "uid": "${journal}"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 8,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(count_over_time({job=\"journal\",unit=\"caddy.service\"} |= \"http.log.access\" | json code=\"status\" | __error__=\"\" | code=~\"4..\" | drop code [$__range])) or (0 * sum(count_over_time({job=\"journal\",unit=\"monitoring-heartbeat.service\"} |= \"journal heartbeat\" [15m])))",
+          "queryType": "instant"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "noValue": "No data",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "yellow"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false,
+          "fields": ""
+        },
+        "orientation": "horizontal",
+        "graphMode": "none",
+        "colorMode": "value",
+        "textMode": "value"
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Server errors · 5xx",
+      "description": "Matching access-log entries in the selected period. A recent journal heartbeat enables the zero baseline.",
+      "datasource": {
+        "type": "loki",
+        "uid": "${journal}"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 8,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(count_over_time({job=\"journal\",unit=\"caddy.service\"} |= \"http.log.access\" | json code=\"status\" | __error__=\"\" | code=~\"5..\" | drop code [$__range])) or (0 * sum(count_over_time({job=\"journal\",unit=\"monitoring-heartbeat.service\"} |= \"journal heartbeat\" [15m])))",
+          "queryType": "instant"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "noValue": "No data",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "orange"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false,
+          "fields": ""
+        },
+        "orientation": "horizontal",
+        "graphMode": "none",
+        "colorMode": "value",
+        "textMode": "value"
+      }
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "HTTP responses over time",
+      "description": "Completed responses per interval, separated by status class.",
+      "datasource": {
+        "type": "loki",
+        "uid": "${journal}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 24,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(count_over_time({job=\"journal\",unit=\"caddy.service\"} |= \"http.log.access\" | json code=\"status\" | __error__=\"\" | code=~\"2..\" | drop code [$__interval])) or (0 * sum(count_over_time({job=\"journal\",unit=\"monitoring-heartbeat.service\"} |= \"journal heartbeat\" [15m])))",
+          "queryType": "range",
+          "legendFormat": "2xx"
+        },
+        {
+          "refId": "B",
+          "expr": "sum(count_over_time({job=\"journal\",unit=\"caddy.service\"} |= \"http.log.access\" | json code=\"status\" | __error__=\"\" | code=~\"3..\" | drop code [$__interval])) or (0 * sum(count_over_time({job=\"journal\",unit=\"monitoring-heartbeat.service\"} |= \"journal heartbeat\" [15m])))",
+          "queryType": "range",
+          "legendFormat": "3xx"
+        },
+        {
+          "refId": "C",
+          "expr": "sum(count_over_time({job=\"journal\",unit=\"caddy.service\"} |= \"http.log.access\" | json code=\"status\" | __error__=\"\" | code=~\"4..\" | drop code [$__interval])) or (0 * sum(count_over_time({job=\"journal\",unit=\"monitoring-heartbeat.service\"} |= \"journal heartbeat\" [15m])))",
+          "queryType": "range",
+          "legendFormat": "4xx"
+        },
+        {
+          "refId": "D",
+          "expr": "sum(count_over_time({job=\"journal\",unit=\"caddy.service\"} |= \"http.log.access\" | json code=\"status\" | __error__=\"\" | code=~\"5..\" | drop code [$__interval])) or (0 * sum(count_over_time({job=\"journal\",unit=\"monitoring-heartbeat.service\"} |= \"journal heartbeat\" [15m])))",
+          "queryType": "range",
+          "legendFormat": "5xx"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 65,
+            "stacking": {
+              "mode": "normal",
+              "group": "events"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "interval": "5m",
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 5,
+      "type": "table",
+      "title": "Busiest sites",
+      "description": "Top 10 request hostnames by completed requests.",
+      "datasource": {
+        "type": "loki",
+        "uid": "${journal}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 11,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "topk(10, sum by (site) (count_over_time({job=\"journal\",unit=\"caddy.service\"} |= \"http.log.access\" | json site=\"request.host\" | __error__=\"\" | site!=\"\" | keep site [$__range])))",
+          "queryType": "instant"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Requests"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "short"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "sortBy": [
+          {
+            "displayName": "Requests",
+            "desc": true
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "site",
+                "Value",
+                "Value #A"
+              ]
+            }
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "site": 0,
+              "Value": 1,
+              "Value #A": 2
+            },
+            "renameByName": {
+              "site": "Site",
+              "Value": "Requests",
+              "Value #A": "Requests"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "table",
+      "title": "Sites returning server errors",
+      "description": "Top 10 hostnames by count of 5xx responses.",
+      "datasource": {
+        "type": "loki",
+        "uid": "${journal}"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 11,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "topk(10, sum by (site) (count_over_time({job=\"journal\",unit=\"caddy.service\"} |= \"http.log.access\" | json code=\"status\" | __error__=\"\" | code=~\"5..\" | drop code | json site=\"request.host\" | __error__=\"\" | site!=\"\" | keep site [$__range])))",
+          "queryType": "instant"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "5xx responses"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "short"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "sortBy": [
+          {
+            "displayName": "5xx responses",
+            "desc": true
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "site",
+                "Value",
+                "Value #A"
+              ]
+            }
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "site": 0,
+              "Value": 1,
+              "Value #A": 2
+            },
+            "renameByName": {
+              "site": "Site",
+              "Value": "5xx responses",
+              "Value #A": "5xx responses"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Time to finish a request",
+      "description": "Median and 95th percentile of logged request duration across this proxy, including any time spent streaming the response.",
+      "datasource": {
+        "type": "loki",
+        "uid": "${journal}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 18,
+        "w": 24,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "quantile_over_time(0.5, {job=\"journal\",unit=\"caddy.service\"} |= \"http.log.access\" | json elapsed=\"duration\" | unwrap elapsed | __error__=\"\" [$__interval]) by ()",
+          "queryType": "range",
+          "legendFormat": "Median"
+        },
+        {
+          "refId": "B",
+          "expr": "quantile_over_time(0.95, {job=\"journal\",unit=\"caddy.service\"} |= \"http.log.access\" | json elapsed=\"duration\" | unwrap elapsed | __error__=\"\" [$__interval]) by ()",
+          "queryType": "range",
+          "legendFormat": "95th percentile"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "interval": "5m",
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 8,
+      "type": "logs",
+      "title": "Recent HTTP errors",
+      "description": "Newest 4xx and 5xx responses with hostname, method and elapsed time in milliseconds.",
+      "datasource": {
+        "type": "loki",
+        "uid": "${journal}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 25,
+        "w": 24,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "{job=\"journal\",unit=\"caddy.service\"} |= \"http.log.access\" | json code=\"status\", site=\"request.host\", verb=\"request.method\", elapsed=\"duration\" | __error__=\"\" | code=~\"[45]..\" | line_format \"{{.code}}  {{.verb}}  {{.site}}  {{ printf `%.1f` (mulf .elapsed 1000) }}ms\"",
+          "queryType": "range",
+          "maxLines": 150,
+          "direction": "backward"
+        }
+      ],
+      "options": {
+        "showTime": true,
+        "showLabels": false,
+        "wrapLogMessage": true,
+        "sortOrder": "Descending",
+        "enableLogDetails": true
+      }
+    }
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "journal",
+        "label": "Host",
+        "type": "datasource",
+        "query": "loki",
+        "regex": "/^Loki \\((?:zenith|quasar|vortex)\\)$/",
+        "current": {
+          "text": "Loki (zenith)",
+          "value": "P05E1C5AAD89DB206"
+        },
+        "refresh": 1,
+        "multi": false,
+        "includeAll": false
+      }
+    ]
+  }
+}

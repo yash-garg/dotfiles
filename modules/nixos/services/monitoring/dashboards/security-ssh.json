@@ -1,0 +1,445 @@
+{
+  "uid": "security-ssh",
+  "title": "Security / SSH logins",
+  "description": "OpenSSH authentication on the selected host. Counts are journal messages; an invalid-user lookup and a failed credential can describe the same connection. Tailscale SSH uses a separate daemon.",
+  "schemaVersion": 39,
+  "tags": [
+    "homelab",
+    "security"
+  ],
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "refresh": "1m",
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Accepted logins",
+      "description": "Successful OpenSSH authentication events in the selected period.",
+      "datasource": {
+        "type": "loki",
+        "uid": "${journal}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(count_over_time({job=\"journal\",unit=\"sshd.service\"} |~ `^Accepted [^ ]+ for ` [$__range])) or (0 * sum(count_over_time({job=\"journal\",unit=\"monitoring-heartbeat.service\"} |= \"journal heartbeat\" [15m])))",
+          "queryType": "instant"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "noValue": "No data",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "green"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false,
+          "fields": ""
+        },
+        "orientation": "horizontal",
+        "graphMode": "none",
+        "colorMode": "value",
+        "textMode": "value"
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Failed credentials",
+      "description": "Rejected authentication methods. Several credentials can be offered on one connection.",
+      "datasource": {
+        "type": "loki",
+        "uid": "${journal}"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 8,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(count_over_time({job=\"journal\",unit=\"sshd.service\"} |~ `^Failed [^ ]+ for ` [$__range])) or (0 * sum(count_over_time({job=\"journal\",unit=\"monitoring-heartbeat.service\"} |= \"journal heartbeat\" [15m])))",
+          "queryType": "instant"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "noValue": "No data",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "orange"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false,
+          "fields": ""
+        },
+        "orientation": "horizontal",
+        "graphMode": "none",
+        "colorMode": "value",
+        "textMode": "value"
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Unknown-user lookups",
+      "description": "OpenSSH reported an invalid account. May overlap the failed-credential count.",
+      "datasource": {
+        "type": "loki",
+        "uid": "${journal}"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 8,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(count_over_time({job=\"journal\",unit=\"sshd.service\"} |~ `^Invalid user ` [$__range])) or (0 * sum(count_over_time({job=\"journal\",unit=\"monitoring-heartbeat.service\"} |= \"journal heartbeat\" [15m])))",
+          "queryType": "instant"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "noValue": "No data",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "yellow"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false,
+          "fields": ""
+        },
+        "orientation": "horizontal",
+        "graphMode": "none",
+        "colorMode": "value",
+        "textMode": "value"
+      }
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "SSH authentication over time",
+      "description": "Journal events per interval, at least five minutes.",
+      "datasource": {
+        "type": "loki",
+        "uid": "${journal}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 24,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(count_over_time({job=\"journal\",unit=\"sshd.service\"} |~ `^Accepted [^ ]+ for ` [$__interval])) or (0 * sum(count_over_time({job=\"journal\",unit=\"monitoring-heartbeat.service\"} |= \"journal heartbeat\" [15m])))",
+          "queryType": "range",
+          "legendFormat": "Accepted"
+        },
+        {
+          "refId": "B",
+          "expr": "sum(count_over_time({job=\"journal\",unit=\"sshd.service\"} |~ `^Failed [^ ]+ for ` [$__interval])) or (0 * sum(count_over_time({job=\"journal\",unit=\"monitoring-heartbeat.service\"} |= \"journal heartbeat\" [15m])))",
+          "queryType": "range",
+          "legendFormat": "Failed credential"
+        },
+        {
+          "refId": "C",
+          "expr": "sum(count_over_time({job=\"journal\",unit=\"sshd.service\"} |~ `^Invalid user ` [$__interval])) or (0 * sum(count_over_time({job=\"journal\",unit=\"monitoring-heartbeat.service\"} |= \"journal heartbeat\" [15m])))",
+          "queryType": "range",
+          "legendFormat": "Unknown user"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "custom": {
+            "drawStyle": "points",
+            "pointSize": 5
+          }
+        },
+        "overrides": []
+      },
+      "interval": "5m",
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 5,
+      "type": "table",
+      "title": "Sources of failed credentials",
+      "description": "Top 10 client addresses by failed authentication events.",
+      "datasource": {
+        "type": "loki",
+        "uid": "${journal}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 11,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "topk(10, sum by (source) (count_over_time({job=\"journal\",unit=\"sshd.service\"} |~ `^Failed [^ ]+ for ` | regexp ` from (?P<source>[0-9A-Fa-f:.%]+) port [0-9]+` | __error__=\"\" | source!=\"\" | keep source [$__range])))",
+          "queryType": "instant"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Failures"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "short"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "sortBy": [
+          {
+            "displayName": "Failures",
+            "desc": true
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "source",
+                "Value",
+                "Value #A"
+              ]
+            }
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "source": 0,
+              "Value": 1,
+              "Value #A": 2
+            },
+            "renameByName": {
+              "source": "Source IP",
+              "Value": "Failures",
+              "Value #A": "Failures"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "table",
+      "title": "Accounts used for accepted logins",
+      "description": "Top 10 OS accounts receiving successful SSH logins.",
+      "datasource": {
+        "type": "loki",
+        "uid": "${journal}"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 11,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "topk(10, sum by (account) (count_over_time({job=\"journal\",unit=\"sshd.service\"} |~ `^Accepted [^ ]+ for ` | regexp `^Accepted [^ ]+ for (?P<account>[^ ]+) from ` | __error__=\"\" | account!=\"\" | keep account [$__range])))",
+          "queryType": "instant"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Logins"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "short"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "sortBy": [
+          {
+            "displayName": "Logins",
+            "desc": true
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "account",
+                "Value",
+                "Value #A"
+              ]
+            }
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "account": 0,
+              "Value": 1,
+              "Value #A": 2
+            },
+            "renameByName": {
+              "account": "Account",
+              "Value": "Logins",
+              "Value #A": "Logins"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "logs",
+      "title": "Recent SSH authentication events",
+      "description": "Newest matching server messages, including account, method and source when present.",
+      "datasource": {
+        "type": "loki",
+        "uid": "${journal}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 18,
+        "w": 24,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "{job=\"journal\",unit=\"sshd.service\"} |~ `^(Accepted |Failed |Invalid user )`",
+          "queryType": "range",
+          "maxLines": 150,
+          "direction": "backward"
+        }
+      ],
+      "options": {
+        "showTime": true,
+        "showLabels": false,
+        "wrapLogMessage": true,
+        "sortOrder": "Descending",
+        "enableLogDetails": true
+      }
+    }
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "journal",
+        "label": "Host journal",
+        "type": "datasource",
+        "query": "loki",
+        "regex": "/^Loki \\((?:zenith|quasar|vortex)\\)$/",
+        "current": {
+          "text": "Loki (zenith)",
+          "value": "P05E1C5AAD89DB206"
+        },
+        "refresh": 1,
+        "multi": false,
+        "includeAll": false
+      }
+    ]
+  }
+}

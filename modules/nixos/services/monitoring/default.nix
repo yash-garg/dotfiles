@@ -72,6 +72,19 @@ in
   };
 
   config = mkIf cfg.enable {
+    # At the end of input-allow, packets have missed the host's accept rules.
+    # Log a bounded sample, then let the normal firewall verdict take effect.
+    networking.firewall.extraInputRules =
+      mkIf (cfg.alloy.enable && cfg.loki.enable && config.networking.nftables.enable)
+        (mkAfter ''
+          meta pkttype host tcp flags syn / fin,syn,rst,ack limit rate 3/second burst 10 packets log prefix "host firewall refused: " level info
+          meta pkttype host meta l4proto udp limit rate 3/second burst 10 packets log prefix "host firewall refused: " level info
+        '');
+
+    services.openssh.settings.LogLevel = mkIf (
+      cfg.alloy.enable && cfg.loki.enable && config.services.openssh.enable
+    ) (mkDefault "VERBOSE");
+
     sops.secrets = mkMerge [
       {
         alertmanager-ntfy = {
