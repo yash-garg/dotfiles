@@ -85,20 +85,10 @@ in
       cfg.alloy.enable && cfg.loki.enable && config.services.openssh.enable
     ) (mkDefault "VERBOSE");
 
-    sops.secrets = mkMerge [
-      {
-        alertmanager-ntfy = {
-          sopsFile = lib.dots.get-file "secrets/alertmanager.yaml";
-          key = "ntfy-settings";
-        };
-      }
-      (mkIf cfg.grafana.enable {
-        grafana-env = {
-          sopsFile = lib.dots.get-file "secrets/grafana.env";
-          format = "dotenv";
-        };
-      })
-    ];
+    sops.secrets.grafana-env = mkIf cfg.grafana.enable {
+      sopsFile = lib.dots.get-file "secrets/grafana.env";
+      format = "dotenv";
+    };
 
     services = {
       alloy = mkIf cfg.alloy.enable {
@@ -242,10 +232,11 @@ in
         alertmanager = enabled // {
           port = ports.alertmanager;
           listenAddress = "127.0.0.1";
+          environmentFile = config.sops.secrets.pushover-env.path;
           extraFlags = [ "--cluster.listen-address=" ];
           configuration = {
             route = {
-              receiver = "ntfy";
+              receiver = "pushover";
               group_by = [
                 "host"
                 "alertname"
@@ -256,10 +247,14 @@ in
             };
             receivers = [
               {
-                name = "ntfy";
-                webhook_configs = [
+                name = "pushover";
+                pushover_configs = [
                   {
-                    url = "http://127.0.0.1:${toString ports.alertmanager-ntfy}/hook";
+                    token = "\${PUSHOVER_API_TOKEN}";
+                    user_key = "\${PUSHOVER_USER_KEY}";
+                    title = "{{ .Status | toUpper }} · {{ .GroupLabels.host }} · {{ .GroupLabels.alertname }}";
+                    message = "{{ range .Alerts }}{{ .Annotations.summary }}{{ \"\\n\" }}{{ end }}";
+                    url = "";
                     send_resolved = true;
                   }
                 ];
@@ -275,16 +270,6 @@ in
             ];
           }
         ];
-        alertmanager-ntfy = enabled // {
-          extraConfigFiles = [ config.sops.secrets.alertmanager-ntfy.path ];
-          settings = {
-            http.addr = "127.0.0.1:${toString ports.alertmanager-ntfy}";
-            ntfy = {
-              baseurl = "https://ntfy.sh";
-              notification.topic = "";
-            };
-          };
-        };
         exporters = {
           node = enabled // {
             enabledCollectors = [ "systemd" ];

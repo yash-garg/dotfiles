@@ -22,7 +22,7 @@ creation_rules:
     key_groups:
       - age: [*personal, *vortex]
 
-  - path_regex: ^secrets/((cloudflare|restic)\.env|(alertmanager|tailscale)\.yaml|cert\.pem)$
+  - path_regex: ^secrets/((cloudflare|pushover|restic)\.env|tailscale\.yaml|cert\.pem)$
     key_groups:
       - age: [*personal, *quasar, *vortex, *zenith]
 

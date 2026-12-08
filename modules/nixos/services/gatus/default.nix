@@ -73,14 +73,9 @@ in
   };
 
   config = mkIf cfg.enable {
-    sops.secrets.gatus-env = {
-      sopsFile = lib.dots.get-file "secrets/gatus.env";
-      format = "dotenv";
-    };
-
     services = {
       gatus = enabled // {
-        environmentFile = config.sops.secrets.gatus-env.path;
+        environmentFile = config.sops.secrets.pushover-env.path;
         settings = recursiveUpdate endpointsConfig {
           alerting.pushover = {
             application-token = "\${PUSHOVER_API_TOKEN}";

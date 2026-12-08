@@ -103,7 +103,7 @@ in
                   ''sum(count_over_time({job="journal", unit="monitoring-heartbeat.service"} |= "journal heartbeat" [15m])) > 0'';
               alertmanager =
                 queryCheck "Alert delivery" (prometheusQuery host)
-                  ''(up{alias="alertmanager"} == 1) and on () (prometheus_notifications_alertmanagers_discovered > 0) unless on () (sum(increase(alertmanager_notifications_failed_total{integration="webhook"}[10m])) > 0)'';
+                  ''(up{alias="alertmanager"} == 1) and on () (prometheus_notifications_alertmanagers_discovered > 0) unless on () (sum(increase(alertmanager_notifications_failed_total{integration="pushover"}[10m])) > 0)'';
             };
         withMonitoringChecks =
           endpoints:

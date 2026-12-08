@@ -3,7 +3,6 @@
     actual-budget = 9000;
     adguard = 9001;
     alertmanager = 9002;
-    alertmanager-ntfy = 9003;
     alloy = 9004;
     atticd = 9005;
     authelia = 9006;
