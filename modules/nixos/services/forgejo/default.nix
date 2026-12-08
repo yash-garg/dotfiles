@@ -48,7 +48,6 @@ in
           DEFAULT.APP_NAME = "Yash Garg's Git Hosting";
           mailer.ENABLED = false;
           mirror.DEFAULT_INTERVAL = "1h";
-          oauth2.ACCESS_TOKEN_EXPIRATION_TIME = 86400;
           markdown.ENABLE_MATH = true;
           other.SHOW_FOOTER_POWERED_BY = false;
           repository = {
