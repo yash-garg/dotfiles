@@ -16,6 +16,7 @@ with lib.${namespace};
   shells.${namespace}.zsh = enabled;
 
   home.packages = with pkgs; [
+    age-plugin-se
     age-plugin-yubikey
     apktool
     nix-output-monitor
