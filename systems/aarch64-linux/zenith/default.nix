@@ -76,11 +76,11 @@ in
             inherit group;
           };
         monitoringChecks =
-          host: group: suffix:
+          host: group:
           mapAttrs'
             (
               key: check:
-              nameValuePair (key + suffix) (
+              nameValuePair "${key}-${toLower group}" (
                 {
                   inherit group;
                   interval = "1m";
@@ -102,15 +102,15 @@ in
                 queryCheck "Loki" "http://${host}:${toString ports.loki}/loki/api/v1/query?query="
                   ''sum(count_over_time({job="journal", unit="monitoring-heartbeat.service"} |= "journal heartbeat" [15m])) > 0'';
               alertmanager =
-                queryCheck "Alert delivery" (prometheusQuery host)
+                queryCheck "Alert Delivery" (prometheusQuery host)
                   ''(up{alias="alertmanager"} == 1) and on () (prometheus_notifications_alertmanagers_discovered > 0) unless on () (sum(increase(alertmanager_notifications_failed_total{integration="pushover"}[10m])) > 0)'';
             };
         withMonitoringChecks =
           endpoints:
           endpoints
-          // monitoringChecks "localhost" "BOM" "-bom"
-          // monitoringChecks quasar "DEL" ""
-          // monitoringChecks vortex "Vortex" "-vortex";
+          // monitoringChecks "localhost" "Zenith"
+          // monitoringChecks quasar "Quasar"
+          // monitoringChecks vortex "Vortex";
       in
       {
         actual-budget = enabled // {
@@ -192,129 +192,129 @@ in
           endpoints = withMonitoringChecks {
             actual-budget = {
               name = "Actual Budget";
-              group = "BOM";
+              group = "Zenith";
               url = "http://localhost:${toString ports.actual-budget}";
             };
             authelia = {
               name = "Authelia";
-              group = "BOM";
+              group = "Zenith";
               url = "http://localhost:${toString ports.authelia}";
             };
             bazarr = {
               name = "Bazarr";
-              group = "DEL";
+              group = "Quasar";
               url = "http://${quasar}:${toString ports.bazarr}";
             };
             calibre-web = {
               name = "Calibre Web";
-              group = "DEL";
+              group = "Quasar";
               url = "http://${quasar}:${toString ports.calibre}";
             };
             forgejo = {
               name = "Forgejo";
-              group = "BOM";
+              group = "Zenith";
               url = "http://localhost:${toString ports.forgejo}/api/healthz";
             };
             grafana = {
               name = "Grafana";
-              group = "BOM";
+              group = "Zenith";
               url = "http://localhost:${toString ports.grafana}/api/health";
             };
             hister = {
               name = "Hister";
-              group = "BOM";
+              group = "Zenith";
               url = "http://localhost:${toString ports.hister}";
             };
             home-assistant = {
               name = "Home Assistant";
-              group = "DEL";
+              group = "Quasar";
               url = "http://homeassistant.${tailnet}:8123";
             };
             immich = {
               name = "Immich";
-              group = "DEL";
+              group = "Quasar";
               url = "http://${quasar}:${toString ports.immich.webui}";
             };
             jellyfin = {
               name = "Jellyfin";
-              group = "DEL";
+              group = "Quasar";
               url = "http://${quasar}:${toString ports.jellyfin}";
             };
             linkding = {
               name = "Linkding";
-              group = "BOM";
+              group = "Zenith";
               url = "http://localhost:${toString ports.linkding}";
             };
             lldap = {
               name = "LLDAP";
-              group = "BOM";
+              group = "Zenith";
               url = "http://localhost:${toString ports.lldap}";
             };
             redis-authelia = {
               name = "Redis";
-              group = "BOM";
+              group = "Zenith";
               url = "tcp://localhost:${toString ports.redis.authelia}";
             };
             mealie = {
               name = "Mealie";
-              group = "DEL";
+              group = "Quasar";
               url = "http://${quasar}:${toString ports.mealie}";
             };
             miniflux = {
               name = "Miniflux";
-              group = "DEL";
+              group = "Quasar";
               url = "http://${quasar}:${toString ports.miniflux}";
             };
             minecraft-server = {
               name = "Minecraft Server";
-              group = "BOM";
+              group = "Vortex";
               url = "tcp://${vortex}:${toString ports.minecraft}";
             };
             minecraft-map = {
               name = "Minecraft Map";
-              group = "BOM";
+              group = "Vortex";
               url = "http://${vortex}:${toString ports.caddy}/healthz/map";
             };
             paperless = {
               name = "Paperless NGX";
-              group = "DEL";
+              group = "Quasar";
               url = "http://${quasar}:${toString ports.paperless-ngx}";
             };
-            postgres-primary = postgresCheck "localhost" "BOM";
-            postgres-secondary = postgresCheck quasar "DEL";
+            postgres-primary = postgresCheck "localhost" "Zenith";
+            postgres-secondary = postgresCheck quasar "Quasar";
             ntopng = {
               name = "Ntopng";
-              group = "DEL";
+              group = "Quasar";
               url = "http://${quasar}:${toString ports.ntopng.webui}";
             };
             caddy = {
               name = "Caddy";
-              group = "DEL";
+              group = "Quasar";
               url = "tcp://${quasar}:443";
             };
             quasar-wan-ipv6 = {
               name = "WAN IPv6";
-              group = "DEL";
+              group = "Quasar";
               url = "tcp://[2405:201:4019:7033:5054:ff:fed0:31f1]:${toString ports.caddy}";
             };
             prowlarr = {
               name = "Prowlarr";
-              group = "DEL";
+              group = "Quasar";
               url = "http://${quasar}:${toString ports.prowlarr}";
             };
             qbittorrent = {
               name = "qBittorrent";
-              group = "DEL";
+              group = "Quasar";
               url = "http://${quasar}:${toString ports.qbittorrent.webui}";
             };
             radarr = {
               name = "Radarr";
-              group = "DEL";
+              group = "Quasar";
               url = "http://${quasar}:${toString ports.radarr}";
             };
             sftpgo = {
               name = "SFTPGo";
-              group = "DEL";
+              group = "Quasar";
               url = "https://fs.${homeDomain}/healthz";
               maxResponseTimeMs = 5000;
               extraConditions = [
@@ -324,29 +324,28 @@ in
             };
             sonarr = {
               name = "Sonarr";
-              group = "DEL";
+              group = "Quasar";
               url = "http://${quasar}:${toString ports.sonarr}";
             };
             umami = {
               name = "Umami";
-              group = "BOM";
+              group = "Zenith";
               url = "http://localhost:${toString ports.umami}";
             };
             unraid = {
               name = "Unraid";
-              group = "DEL";
+              group = "Quasar";
               url = "http://${nova}";
             };
             vaultwarden = {
               name = "Vaultwarden";
-              group = "BOM";
+              group = "Zenith";
               url = "http://localhost:${toString ports.vaultwarden}";
             };
 
-            # BOM: zenith monitoring and public proxy
-            caddy-bom = {
+            caddy-zenith = {
               name = "Caddy";
-              group = "BOM";
+              group = "Zenith";
               url = "tcp://localhost:443";
             };
           };
