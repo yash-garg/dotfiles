@@ -93,10 +93,6 @@ in
       media = {
         inherit (cfg) group;
         isNormalUser = true;
-        extraGroups = [
-          "wheel"
-          "tty"
-        ];
         description = "Media automation user";
       };
     };
