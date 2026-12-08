@@ -170,6 +170,9 @@ in
 
       postgres = enabled // {
         package = pkgs.postgresql_16;
+        backup = enabled // {
+          repositoryPath = "postgresql/quasar";
+        };
       };
 
       restic = enabled;

@@ -55,6 +55,17 @@ in
         nova = "nova.${tailnet}";
         quasar = "quasar.${tailnet}";
         vortex = "vortex.${tailnet}";
+        postgresCheck = host: group: {
+          inherit group;
+          name = "PostgreSQL";
+          url =
+            "http://${host}:${toString ports.prometheus}/api/v1/query?query="
+            + escapeURL ''(pg_up{job="postgres_exporter"} == 1) and on (job, instance) (up{job="postgres_exporter"} == 1)'';
+          extraConditions = [
+            "[STATUS] == 200"
+            "len([BODY].data.result) == 1"
+          ];
+        };
       in
       {
         actual-budget = enabled // {
@@ -224,16 +235,8 @@ in
               group = "DEL";
               url = "http://${quasar}:${toString ports.paperless-ngx}";
             };
-            postgres-primary = {
-              name = "PostgreSQL";
-              group = "BOM";
-              url = "tcp://localhost:${toString ports.postgres}";
-            };
-            postgres-secondary = {
-              name = "PostgreSQL";
-              group = "DEL";
-              url = "tcp://${quasar}:${toString ports.postgres}";
-            };
+            postgres-primary = postgresCheck "localhost" "BOM";
+            postgres-secondary = postgresCheck quasar "DEL";
             prometheus = {
               name = "Prometheus";
               group = "DEL";

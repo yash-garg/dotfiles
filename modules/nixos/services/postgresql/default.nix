@@ -10,6 +10,9 @@ with lib.${namespace};
 let
   srv = config.${namespace}.services;
   cfg = srv.postgres;
+  exporterUser = "postgres-exporter";
+  appOwners = filter (user: user.ensureDBOwnership) config.services.postgresql.ensureUsers;
+  quoteIdentifier = name: "\"${replaceStrings [ "\"" ] [ "\"\"" ] name}\"";
 in
 {
   options.${namespace}.services.postgres = {
@@ -21,6 +24,7 @@ in
       url =
         mkOpt types.str "06a4a54ded73aeb04fb12c679a65ed78.r2.cloudflarestorage.com"
           "Restic repository URL";
+      repositoryPath = mkOpt types.str "postgresql" "S3 bucket and optional prefix for this cluster";
     };
   };
 
@@ -28,37 +32,47 @@ in
     services = {
       postgresql = enabled // {
         inherit (cfg) package;
-        enableTCPIP = true;
-        authentication = mkOverride 10 ''
-          local all  all                 trust
-          host  all  all  127.0.0.1/32   trust
-          host  all  all  ::1/128        trust
+        settings = {
+          port = cfg.port;
+          # enableTCPIP = false still listens on localhost in nixpkgs.
+          listen_addresses = mkForce "";
+        };
+        authentication = mkForce ''
+          local all      postgres         peer
+          local postgres ${exporterUser} peer
+          local sameuser all              peer
         '';
         ensureUsers = [
           {
-            name = "root";
-            ensureClauses.superuser = true;
-          }
-          {
-            name = "yash";
-            ensureClauses.superuser = true;
+            name = exporterUser;
+            ensureClauses = {
+              login = true;
+              superuser = false;
+              createdb = false;
+              createrole = false;
+              replication = false;
+              bypassrls = false;
+            };
           }
         ];
-        settings.port = cfg.port;
       };
 
       postgresqlBackup = mkIf cfg.backup.enable {
         inherit (cfg.backup) enable;
         backupAll = true;
         compression = "none";
-        startAt = "*-*-* 00:00:00";
+        # Restic's timer starts the dump as a required oneshot dependency.
+        startAt = if srv.restic.enable then [ ] else "*-*-* 00:00:00";
+        pgdumpAllOptions = "--port=${toString cfg.port}";
       };
 
       prometheus = {
         exporters.postgres = {
           enable = true;
+          user = exporterUser;
+          listenAddress = "127.0.0.1";
           port = ports.exporters.postgres;
-          runAsLocalSuperUser = true;
+          dataSourceName = "user=${exporterUser} dbname=postgres host=/run/postgresql port=${toString cfg.port} sslmode=disable";
         };
         scrapeConfigs = [
           {
@@ -71,9 +85,41 @@ in
       restic.backups.postgresql = mkIf (cfg.backup.enable && srv.restic.enable) (
         srv.restic.mkBackup "postgresql" {
           paths = [ "${config.services.postgresqlBackup.location}/all.sql" ];
-          repository = "s3:${cfg.backup.url}/postgresql";
+          repository = "s3:${cfg.backup.url}/${cfg.backup.repositoryPath}";
+          runCheck = true;
         }
       );
+    };
+
+    systemd.services.postgresql-setup.script = mkAfter ''
+      psql -X --dbname=postgres --set=ON_ERROR_STOP=1 --single-transaction --file=- <<'SQL'
+      SELECT format('ALTER ROLE %I NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS', rolname)
+        FROM pg_roles WHERE rolname IN ('root', 'yash')
+      \gexec
+
+      GRANT pg_monitor TO "${exporterUser}";
+      GRANT CONNECT ON DATABASE postgres TO "${exporterUser}";
+      ${concatMapStringsSep "\n" (
+        user:
+        let
+          name = quoteIdentifier user.name;
+        in
+        ''
+          ALTER ROLE ${name} NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
+          REVOKE CONNECT, TEMPORARY ON DATABASE ${name} FROM PUBLIC;
+        ''
+      ) appOwners}
+      SQL
+    '';
+
+    systemd.services.prometheus-postgres-exporter = {
+      after = [ "postgresql.target" ];
+      wants = [ "postgresql.target" ];
+    };
+
+    systemd.services.restic-backups-postgresql = mkIf (cfg.backup.enable && srv.restic.enable) {
+      requires = [ "postgresqlBackup.service" ];
+      after = [ "postgresqlBackup.service" ];
     };
   };
 }
