@@ -367,12 +367,6 @@ in
           grafana = enabled // {
             remoteDatasources = [
               {
-                name = "ares";
-                ip = "100.105.194.6";
-                prometheus = true;
-                loki = true;
-              }
-              {
                 name = "quasar";
                 ip = "100.93.8.41";
                 prometheus = true;
@@ -435,6 +429,18 @@ in
 
     virtualisation = enabled;
   };
+
+  # Grafana first provisioned these with prune = false.
+  services.grafana.provision.datasources.settings.deleteDatasources = [
+    {
+      name = "Prometheus (ares)";
+      orgId = 1;
+    }
+    {
+      name = "Loki (ares)";
+      orgId = 1;
+    }
+  ];
 
   users.users.yash = {
     isNormalUser = true;

@@ -2,7 +2,6 @@ keys:
   - &touch_id age1se1qdc9hrafjprfgrqj6ncp5up5aty55xjryew0lpvc5arf4hx4hjl475kt0du
   - &yubikey age1yubikey1qw25mhk46m28gk8aje40f7lumezqqvghv0ha08xuqdw6sq2hhwcz2n976nc
   - &apollo age1883ex3qm7gh9f5t90czvagslvna0wlt79nks5pqmy20jfy3z6qcqd8a0rq
-  - &ares age1gjpkkr3vp8xaswzmnywl9zalkgja3v6y3eqy4rthk2nxdssvk3lq6gsfsl
   - &astra age1mchyxdcsrxqly8esmfa8d3urgq99kae25e6kn606v6dt6r7z7v7q8ezly5
   - &aurora age1yq2ksala2xds5jd626yqqt84uyuzetmknpyyemn7nuvgv4jdmy3s95ewwa
   - &orion age1shggmz7tt4uc0jucrn42gnu5mtwd7rmumw70k4xw0xj7wmps3yxqarmy97
