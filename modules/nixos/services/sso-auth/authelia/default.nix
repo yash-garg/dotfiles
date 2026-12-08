@@ -83,6 +83,7 @@ in
       inherit (cfg) domain;
       upstream = "localhost:${toString ports.authelia}";
       auth = false;
+      passAutheliaSession = true;
     };
   };
 }

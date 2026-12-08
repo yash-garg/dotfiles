@@ -64,6 +64,7 @@ in
             ENABLE_GZIP = true;
             LANDING_PAGE = "explore";
             ROOT_URL = "https://git.${cfg.domain}/";
+            HTTP_ADDR = "127.0.0.1";
             HTTP_PORT = ports.forgejo;
           };
           service = {
@@ -73,10 +74,10 @@ in
             ENABLE_INTERNAL_SIGNIN = false;
             DEFAULT_KEEP_EMAIL_PRIVATE = true;
           };
+          security.COOKIE_REMEMBER_NAME = "__Host-forgejo_remember";
           session = {
-            COOKIE_NAME = "i_dont_like_gitea";
+            COOKIE_NAME = "__Host-forgejo_session";
             COOKIE_SECURE = true;
-            DOMAIN = cfg.domain;
           };
           time.DEFAULT_UI_LOCATION = "Asia/Kolkata";
           "ui.meta" = {
@@ -92,6 +93,14 @@ in
       inherit (cfg) domain;
       upstream = "localhost:${toString config.services.forgejo.settings.server.HTTP_PORT}";
       auth = false;
+      # Clear the former parent-domain cookies when a returning browser visits Git.
+      extraConfig = ''
+        @legacyForgejoCookies header_regexp Cookie "(^|;)[[:blank:]]*(i_dont_like_gitea|persistent)="
+        header @legacyForgejoCookies {
+          +Set-Cookie "i_dont_like_gitea=; Domain=${cfg.domain}; Path=/; Max-Age=0; Secure; HttpOnly"
+          +Set-Cookie "persistent=; Domain=${cfg.domain}; Path=/; Max-Age=0; Secure; HttpOnly"
+        }
+      '';
     };
   };
 }

@@ -32,6 +32,7 @@ in
         environmentFile = config.sops.secrets.lldap-env.path;
         silenceForceUserPassResetWarning = true;
         settings = {
+          http_host = "127.0.0.1";
           http_port = cfg.port;
           ldap_base_dn = "dc=${concatStringsSep ",dc=" (splitString "." cfg.domain)}";
           ldap_user_email = "alt@${cfg.domain}";

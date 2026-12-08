@@ -93,7 +93,10 @@ in
             maximum-number-of-results = 1000;
             maximum-number-of-events = 1000;
           };
-          web.port = ports.gatus;
+          web = {
+            address = "127.0.0.1";
+            port = ports.gatus;
+          };
           connectivity.checker = {
             target = "1.1.1.1:53";
             interval = "60s";

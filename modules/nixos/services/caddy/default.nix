@@ -137,10 +137,15 @@ let
       hasMultiple = svc.fallback != null;
       upstreams = if hasMultiple then "${upstream} ${normalizeUpstream svc.fallback}" else upstream;
 
+      # Forward auth and inter-Caddy hops still need the session. Only filter
+      # the final request to an application, including WebSocket handshakes.
       headers = ''
         header_up Host {host}
         ${clientHeaders}
         header_up X-Forwarded-Proto ${if mode == "internal" then "https" else "{scheme}"}
+      ''
+      + optionalString (!svc.passAutheliaSession) ''
+        header_up Cookie "((^|;)[[:blank:]]*authelia_session[[:blank:]]*=)[^;]*" "$1"
       '';
 
       handleContent = ''
@@ -159,6 +164,7 @@ let
             redir @root ${svc.redirectRoot} permanent
           ''}
           ${optionalString (cfg.auth.enable && svc.auth) forwardAuthSnippet}
+          ${svc.extraConfig}
           ${mkReverseProxy { inherit upstreams headers hasMultiple; }}
         }
       '';
@@ -296,6 +302,8 @@ let
       upstream = mkOpt types.str "" "Upstream URL";
       fallback = mkOpt (types.nullOr types.str) null "Fallback upstream (for failover)";
       auth = mkBoolOpt true "Require authentication";
+      passAutheliaSession = mkBoolOpt false "Pass the Authelia session cookie value to this upstream";
+      extraConfig = mkOpt types.lines "" "Additional directives for this service's Caddy route";
       redirectRoot = mkOpt (types.nullOr types.str) null "Redirect / to this path";
     };
   });
