@@ -48,15 +48,25 @@ in
       };
 
       authelia.instances.main = enabled // {
-        package = pkgs.authelia.override {
-          authelia-web = pkgs.authelia.web.overrideAttrs (old: {
-            patches = (old.patches or [ ]) ++ [ ./portal/login-layout.patch ];
+        package =
+          let
+            web = pkgs.authelia.web.overrideAttrs (old: {
+              patches = (old.patches or [ ]) ++ [
+                ./portal/login-layout.patch
+                ./portal/english.patch
+              ];
+              postPatch = (old.postPatch or "") + ''
+                cp ${./portal/login.css} src/layouts/login.css
+                cp ${./portal/mountains.webp} src/layouts/mountains.webp
+              '';
+            });
+          in
+          (pkgs.authelia.override { authelia-web = web; }).overrideAttrs (old: {
             postPatch = (old.postPatch or "") + ''
-              cp ${./portal/login.css} src/layouts/login.css
-              cp ${./portal/mountains.webp} src/layouts/mountains.webp
+              test -s internal/server/locales/en/portal.json
+              find internal/server/locales -mindepth 1 -maxdepth 1 -type d ! -name en -exec rm -r -- {} +
             '';
           });
-        };
         environmentVariables = {
           AUTHELIA_AUTHENTICATION_BACKEND_LDAP_PASSWORD_FILE = config.sops.secrets.ldap-secret.path;
         };

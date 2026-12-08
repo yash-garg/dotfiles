@@ -1,0 +1,6 @@
+--- a/src/i18n/index.ts
++++ b/src/i18n/index.ts
+@@ -161,2 +161,3 @@
+         },
++        lng: "en",
+         load: "all",

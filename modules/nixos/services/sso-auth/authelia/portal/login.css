@@ -25,7 +25,8 @@
     .zenith-login::after {
         content: "";
         grid-area: 1 / 2 / 3 / 3;
-        background: linear-gradient(to right, #000, transparent 28%),
-            url("./mountains.webp") center / cover no-repeat;
+        margin: 1.5rem;
+        border-radius: 2.5rem;
+        background: url("./mountains.webp") center / cover no-repeat;
     }
 }
