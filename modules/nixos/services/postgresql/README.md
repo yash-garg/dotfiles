@@ -17,6 +17,16 @@ Quasar and Zenith target PostgreSQL 19. The previous generation used PostgreSQL 
 
 The NixOS switch checks the target's `PG_VERSION` before stopping services. PostgreSQL repeats the check before initialization on boot. An existing versioned cluster beside an uninitialized target blocks startup. A fresh host can initialize normally. The check reads the version marker, so keep the restore in its staging directory until data verification is complete.
 
+### Zenith's Authelia database
+
+Zenith now uses the nixpkgs release of Authelia with LDAP and passkeys. Version 4.39.28 uses application schema 29. The former development build could migrate the database as far as 34. A PostgreSQL dump and restore preserves the application schema version. Before switching an existing Zenith installation, check the latest migration in `authelia-main`.
+
+```sh
+sudo -u postgres psql -X -d authelia-main -c 'SELECT version_after, applied FROM migrations ORDER BY id DESC LIMIT 1'
+```
+
+If the result is above 29, rehearse the Authelia downgrade on a restored copy. Use the **previous development binary**, the original storage encryption key and the restored database address. Its `storage migrate down --target 29` command reverses the newer migrations and requires explicit confirmation of data loss. These migrations remove external Google identity links, recovery codes and newer session or replay-protection records. Verify an LDAP and passkey login with a test account before scheduling the cutover. For the final migration, stop Authelia, take a fresh backup and use the rehearsed procedure before starting the release binary. An existing schema at 29 can use the release directly. [Previous build's migration command](https://github.com/authelia/authelia/blob/f3414f7c102d537750ba076dff8e17f5ff00aaa8/docs/content/reference/cli/authelia/authelia_storage_migrate_down.md) · [Downgrade scripts](https://github.com/authelia/authelia/tree/f3414f7c102d537750ba076dff8e17f5ff00aaa8/internal/storage/migrations/postgres)
+
 ## Before switching a host
 
 1. Take a protected cluster backup from the running generation. Verify that recovery credentials are available off-host.
