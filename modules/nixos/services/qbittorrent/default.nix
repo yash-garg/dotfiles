@@ -24,7 +24,8 @@ in
   };
 
   config = mkIf cfg.enable {
-    networking.firewall.allowedTCPPorts = [ cfg.quiPort ];
+    # Zenith checks the native Web UI over Quasar's trusted Tailscale interface.
+    networking.firewall.allowedTCPPorts = [ cfg.torrentingPort ];
     sops.secrets.qui-session-secret = {
       sopsFile = lib.dots.get-file "secrets/qui.yaml";
       owner = cfg.user;
@@ -35,16 +36,13 @@ in
       inherit (cfg) user group;
       secretFile = config.sops.secrets.qui-session-secret.path;
       settings = {
-        host = "0.0.0.0";
+        host = "127.0.0.1";
         port = cfg.quiPort;
-        # Authentication is handled upstream by Authelia; qui only accepts
-        # traffic from the local reverse proxy.
+        allowedHosts = [ "qbit.${cfg.domain}" ];
+        # Caddy checks Authelia. Qui checks Caddy's TCP peer address.
         authDisabled = true;
         I_ACKNOWLEDGE_THIS_IS_A_BAD_IDEA = true;
-        authDisabledAllowedCIDRs = [
-          "127.0.0.1/32"
-          "10.0.20.0/24"
-        ];
+        authDisabledAllowedCIDRs = [ "127.0.0.1/32" ];
       };
     };
 
@@ -57,7 +55,6 @@ in
         torrentingPort
         webuiPort
         ;
-      openFirewall = true;
       serverConfig = {
         BitTorrent.Session = {
           DefaultSavePath = "/mnt/downloads";
@@ -72,8 +69,8 @@ in
         Preferences = {
           WebUI = {
             AlternativeUIEnabled = true;
-            AuthSubnetWhitelist = "100.0.0.0/10, 127.0.0.0/8";
-            AuthSubnetWhitelistEnabled = true;
+            AuthSubnetWhitelistEnabled = false;
+            LocalHostAuth = true;
             Password_PBKDF2 = "@ByteArray(vVAbbSGAmkemV9cSj95beg==:dcK684mnx6yHbTTOJ8yK0YjRSrARSNTPTy7AjOioIA+ixOU6IxVUUR5FHDmJQJO+nJElxCsV2X2WB96/rYqdmg==)";
             RootFolder = "${pkgs.vuetorrent}/share/vuetorrent";
             TrustedReverseProxiesList = trustedProxies.semicolonSeparated;
@@ -86,7 +83,7 @@ in
 
     dots.services.caddy.services.qbit = {
       inherit (cfg) domain;
-      upstream = "localhost:${toString cfg.quiPort}";
+      upstream = "127.0.0.1:${toString cfg.quiPort}";
     };
   };
 }

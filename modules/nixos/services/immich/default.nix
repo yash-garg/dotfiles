@@ -24,8 +24,6 @@ in
   };
 
   config = mkIf cfg.enable {
-    networking.firewall.allowedTCPPorts = [ ports.immich.machine-learning ];
-
     sops.secrets =
       let
         defaultAttrs = {
@@ -71,17 +69,15 @@ in
         };
         openFirewall = true;
         machine-learning = enabled // {
-          environment = {
-            IMMICH_HOST = mkForce "0.0.0.0";
-            IMMICH_PORT = mkForce (toString ports.immich.machine-learning);
-            HF_XET_CACHE = "/var/cache/immich/huggingface-xet";
-          };
+          host = "127.0.0.1";
+          port = ports.immich.machine-learning;
+          environment.HF_XET_CACHE = "/var/cache/immich/huggingface-xet";
         };
         mediaLocation = cfg.mediaDir;
         redis = enabled;
         settings = {
           backup.database.enabled = true;
-          machineLearning.urls = [ "http://localhost:${toString ports.immich.machine-learning}" ];
+          machineLearning.urls = [ config.services.immich.environment.IMMICH_MACHINE_LEARNING_URL ];
           job = {
             faceDetection.concurrency = 10;
             thumbnailGeneration.concurrency = 50;
