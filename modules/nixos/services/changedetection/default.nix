@@ -18,6 +18,7 @@ in
       port = changedetection;
       baseURL = "https://watch.${domain}";
       behindProxy = true;
+      webDriverSupport = true;
     };
 
     ${namespace}.services.caddy.services.watch.upstream = "127.0.0.1:${toString changedetection}";

@@ -211,7 +211,7 @@ in
               url = "http://${quasar}:${toString ports.calibre}";
             };
             changedetection =
-              (queryCheck "changedetection.io" (prometheusQuery quasar)
+              (queryCheck "ChangeDetection" (prometheusQuery quasar)
                 ''node_systemd_unit_state{alias="node-exporter",name="changedetection-io.service",state="active"} == 1''
               )
               // {
