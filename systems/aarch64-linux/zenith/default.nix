@@ -158,7 +158,6 @@ in
                 "photos.${homeDomain}"
                 "books.${homeDomain}"
                 "meals.${homeDomain}"
-                "ntop.${homeDomain}"
                 "rss.${homeDomain}"
                 "paperless.${homeDomain}"
                 "stream.${homeDomain}"
@@ -282,11 +281,6 @@ in
             };
             postgres-primary = postgresCheck "localhost" "Zenith";
             postgres-secondary = postgresCheck quasar "Quasar";
-            ntopng = {
-              name = "Ntopng";
-              group = "Quasar";
-              url = "http://${quasar}:${toString ports.ntopng.webui}";
-            };
             caddy = {
               name = "Caddy";
               group = "Quasar";

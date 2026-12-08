@@ -55,10 +55,6 @@
     n8n = 9048;
     ncps = 9049;
     nitter = 9050;
-    ntopng = {
-      ipfix = 9051;
-      webui = 9052;
-    };
     ollama = 9053;
     open-webui = 9054;
     paperless-ngx = 9055;
