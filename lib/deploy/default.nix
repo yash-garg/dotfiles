@@ -12,7 +12,7 @@ in
       nodes = builtins.mapAttrs (_: machine: {
         hostname = machine.config.networking.hostName;
         fastConnection = true;
-        remoteBuild = false;
+        remoteBuild = true;
         autoRollback = false;
         magicRollback = false;
         profiles.system = {
