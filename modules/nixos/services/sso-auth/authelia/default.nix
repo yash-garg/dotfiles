@@ -2,6 +2,7 @@
   config,
   lib,
   namespace,
+  pkgs,
   ...
 }:
 with lib;
@@ -47,6 +48,15 @@ in
       };
 
       authelia.instances.main = enabled // {
+        package = pkgs.authelia.override {
+          authelia-web = pkgs.authelia.web.overrideAttrs (old: {
+            patches = (old.patches or [ ]) ++ [ ./portal/login-layout.patch ];
+            postPatch = (old.postPatch or "") + ''
+              cp ${./portal/login.css} src/layouts/login.css
+              cp ${./portal/mountains.webp} src/layouts/mountains.webp
+            '';
+          });
+        };
         environmentVariables = {
           AUTHELIA_AUTHENTICATION_BACKEND_LDAP_PASSWORD_FILE = config.sops.secrets.ldap-secret.path;
         };

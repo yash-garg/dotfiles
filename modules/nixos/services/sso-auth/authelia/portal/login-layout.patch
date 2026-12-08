@@ -1,0 +1,27 @@
+--- a/src/layouts/LoginLayout.tsx
++++ b/src/layouts/LoginLayout.tsx
+@@ -86,3 +86,3 @@
+     return (
+-        <div>
++        <div className="zenith-login">
+             <AppBarLoginPortal
+@@ -93,3 +93,3 @@
+             />
+-            <div id={props.id} className="flex min-h-[90vh] items-center justify-center text-center">
++            <div id={props.id} className="zenith-login-form flex min-h-[90vh] items-center justify-center text-center">
+                 <div className={cn("mx-auto w-full px-8", containerMaxWidth)}>
+--- a/src/index.css
++++ b/src/index.css
+@@ -7,2 +7,3 @@
+ @import "tailwindcss";
++@import "./layouts/login.css";
+ @import "@themes/tailwind-themes.css";
+--- a/src/themes/tailwind-themes.css
++++ b/src/themes/tailwind-themes.css
+@@ -163,2 +163,6 @@
+ [data-theme="oled"] {
++    @apply oled-palette;
++}
++
++@utility oled-palette {
+     --background: oklch(0 0 0);

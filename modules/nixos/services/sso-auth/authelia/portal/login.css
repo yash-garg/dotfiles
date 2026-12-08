@@ -1,0 +1,31 @@
+/* The photo and palette apply only to desktop login screens. Menus and
+   dialogs render under body, so their colors must be set on the root. */
+@media (min-width: 64rem) and (any-pointer: fine) {
+    :root:has(.zenith-login) {
+        @apply oled-palette;
+    }
+
+    .zenith-login {
+        display: grid;
+        grid-template-columns: minmax(26rem, 40%) 1fr;
+        grid-template-rows: auto 1fr;
+        min-height: 100svh;
+    }
+
+    .zenith-login > header,
+    .zenith-login > .zenith-login-form {
+        grid-column: 1;
+    }
+
+    .zenith-login > .zenith-login-form {
+        min-height: 0;
+        padding-block: 2rem;
+    }
+
+    .zenith-login::after {
+        content: "";
+        grid-area: 1 / 2 / 3 / 3;
+        background: linear-gradient(to right, #000, transparent 28%),
+            url("./mountains.webp") center / cover no-repeat;
+    }
+}
