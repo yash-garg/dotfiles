@@ -9,6 +9,12 @@ A list of all hosts currently in use by me.
 - `vortex`: VM running Minecraft Server and Pl3xMap.
 - `zenith`: Oracle Cloud VM running NixOS for development and as a remote builder.
 
+## SOPS recipients
+
+`.sops.yaml` grants the personal recovery identity access to every file. Each active secret also lists the machines that consume it through NixOS, Darwin or Home Manager. Files for inactive services use the recovery identity alone. Keep values with different consumers in separate files, as with the per-host password hashes under `secrets/users/`.
+
+When enabling or moving a service, update its recipient rule and run `sops updatekeys --yes secrets/FILE` with an existing authorized identity. Verify decryption on the destination before switching the service. When removing a machine, also run `sops rotate --in-place secrets/FILE` with a remaining identity before committing. This changes the SOPS data key. Credentials exposed in earlier Git revisions need rotation at the service to revoke their use.
+
 ## Rolling out SSH and SNMP changes
 
 1. Before switching Quasar, Zenith or Vortex, keep an admin session open. From a second terminal, run `ssh -o BatchMode=yes -o PreferredAuthentications=publickey -o ControlPath=none yash@HOST 'sudo -n true'` against that machine's ordinary OpenSSH address. A successful exit verifies both the key and passwordless sudo. Deploy-rs logs in as `yash` and activates as root. Connections handled by Tailscale SSH use the tailnet SSH policy. Orion uses the OrbStack console.

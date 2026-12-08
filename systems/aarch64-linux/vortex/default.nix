@@ -18,7 +18,7 @@ in
 
   sops.secrets = {
     user-password = {
-      sopsFile = lib.dots.get-file "secrets/users.yaml";
+      sopsFile = lib.dots.get-file "secrets/users/vortex.yaml";
       key = hostName;
       neededForUsers = true;
     };

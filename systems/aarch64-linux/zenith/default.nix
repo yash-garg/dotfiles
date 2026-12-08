@@ -19,7 +19,7 @@ in
 
   sops.secrets = {
     user-password = {
-      sopsFile = lib.dots.get-file "secrets/users.yaml";
+      sopsFile = lib.dots.get-file "secrets/users/zenith.yaml";
       key = config.networking.hostName;
       neededForUsers = true;
     };

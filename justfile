@@ -36,4 +36,4 @@ check flake:
     fi
 
 update-keys:
-    fd . secrets -t f -x sops updatekeys -y {}
+    fd --hidden . secrets -t f -x sops updatekeys -y {}

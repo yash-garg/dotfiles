@@ -8,20 +8,36 @@ keys:
   - &quasar age1tq6tucepu9pmqp5r6xhtj0lrzpa836ud3szzpt9nsn57cpxw9fksdw235r
   - &vortex age1xp8ekv8t7fuqgm8uet6sr9a308pgj6wpry4jwcr904rz8s8vyffs424xph
   - &zenith age17qlc0x0mltj3l2dqwag3dtf5jxzvftvmfkl5a386y3fsxdh49pgqrdqd7z
+# Rules grant a whole file. Keep host-specific values in separate files.
 creation_rules:
-  - path_regex: ^secrets/snmp-auth\.yaml$
+  - path_regex: ^secrets/((actual|gatus|grafana|hister|linkding|lldap|vaultwarden)\.env|(authelia|plausible|users/zenith)\.yaml|oidc\.key)$
     key_groups:
-      - age:
-          - *personal
-          - *quasar
+      - age: [*personal, *zenith]
+
+  - path_regex: ^secrets/((frigate|mealie|miniflux|paperless)\.env|(asterisk|immich|qui|snmp-auth|users/quasar)\.yaml)$
+    key_groups:
+      - age: [*personal, *quasar]
+
+  - path_regex: ^secrets/(minecraft\.env|users/vortex\.yaml)$
+    key_groups:
+      - age: [*personal, *vortex]
+
+  - path_regex: ^secrets/((cloudflare|restic)\.env|(alertmanager|tailscale)\.yaml|cert\.pem)$
+    key_groups:
+      - age: [*personal, *quasar, *vortex, *zenith]
+
+  - path_regex: ^secrets/\.gitconfig-personal$
+    key_groups:
+      - age: [*personal, *astra]
+
+  - path_regex: ^secrets/\.gitconfig-work$
+    key_groups:
+      - age: [*personal, *aurora]
+
+  - path_regex: ^secrets/opencode\.yaml$
+    key_groups:
+      - age: [*personal, *astra, *aurora, *quasar, *vortex, *zenith]
+
+  # New files and secrets for inactive services start with recovery access only.
   - key_groups:
-      - age:
-          - *personal
-          - *apollo
-          - *ares
-          - *astra
-          - *aurora
-          - *orion
-          - *vortex
-          - *quasar
-          - *zenith
+      - age: [*personal]
