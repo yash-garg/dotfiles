@@ -397,6 +397,7 @@ in
           email spam@${cfg.domain}
           metrics
           servers :443 {
+            protocols h1 h2
             trusted_proxies static ${concatStringsSep " " cloudflareIPs}
             client_ip_headers CF-Connecting-IP
             trusted_proxies_strict
