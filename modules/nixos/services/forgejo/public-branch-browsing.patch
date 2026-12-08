@@ -1,0 +1,123 @@
+--- a/routers/web/web.go
++++ b/routers/web/web.go
+@@ -346,6 +346,39 @@
+ 	}
+ }
+ 
++// Public source pages still use RepoAssignment and a resolved branch. Git, the API
++// and every other repository handler keep Forgejo's normal sign-in policy.
++func allowPublicSource(ctx *context.Context) {
++	if ctx.IsSigned || !setting.Service.RequireSignInView {
++		return
++	}
++	isFeed, _, _ := feed.GetFeedType(ctx.Params(":reponame"), ctx.Req)
++	if isFeed || ctx.Repo.GitRepo == nil || !ctx.Repo.CanRead(unit.TypeCode) {
++		reqSignIn(ctx)
++		return
++	}
++
++	var branches []string
++	allowed := false
++	for _, branch := range []string{"main", "master"} {
++		if ctx.Repo.GitRepo.IsBranchExist(branch) {
++			branches = append(branches, branch)
++			if ctx.Repo.IsViewBranch && ctx.Repo.BranchName == branch {
++				allowed = true
++			}
++		}
++	}
++	if allowed {
++		ctx.Data["PublicBrowseBranches"] = branches
++		return
++	}
++	if ctx.Params("*") == "" && len(branches) > 0 {
++		ctx.Redirect(ctx.Repo.RepoLink + "/src/branch/" + branches[0])
++		return
++	}
++	reqSignIn(ctx)
++}
++
+ func ctxDataSet(args ...any) func(ctx *context.Context) {
+ 	return func(ctx *context.Context) {
+ 		for i := 0; i < len(args); i += 2 {
+@@ -650,11 +683,12 @@
+ 		m.Methods("GET, HEAD", "/*", public.FileHandlerFunc())
+ 	}, optionsCorsHandler())
+ 
++	publicPage := verifyAuthWithOptions(&common.VerifyOptions{})
++	m.Get("/explore", publicPage, func(ctx *context.Context) {
++		ctx.Redirect(setting.AppSubURL + "/explore/repos")
++	})
++	m.Get("/explore/repos", publicPage, explore.Repos)
+ 	m.Group("/explore", func() {
+-		m.Get("", func(ctx *context.Context) {
+-			ctx.Redirect(setting.AppSubURL + "/explore/repos")
+-		})
+-		m.Get("/repos", explore.Repos)
+ 		m.Get("/repos/sitemap-{idx}.xml", sitemapEnabled, explore.Repos)
+ 		m.Get("/users", explore.Users)
+ 		m.Get("/users/sitemap-{idx}.xml", sitemapEnabled, explore.Users)
+@@ -1816,7 +1850,6 @@
+ 		}, repo.MustBeNotEmpty, context.RepoRefByType(context.RepoRefBranch), reqRepoCodeReader, feedEnabled)
+ 
+ 		m.Group("/src", func() {
+-			m.Get("/branch/*", context.RepoRefByType(context.RepoRefBranch), repo.Home)
+ 			m.Get("/tag/*", context.RepoRefByType(context.RepoRefTag), repo.Home)
+ 			m.Get("/commit/*", context.RepoRefByType(context.RepoRefCommit), repo.Home)
+ 			// "/*" route is deprecated, and kept for backward compatibility
+@@ -1849,11 +1882,10 @@
+ 		}, reqRepoCodeReader)
+ 	}, ignSignIn, context.RepoAssignment, context.UnitTypes())
+ 
+-	m.Group("/{username}", func() {
+-		m.Group("/{reponame}", func() {
+-			m.Get("", repo.SetEditorconfigIfExists, repo.Home)
+-		}, ignSignIn, context.RepoAssignment, context.RepoRef(), context.UnitTypes())
+-	})
++	m.Group("/{username}/{reponame}", func() {
++		m.Get("", repo.Home)
++		m.Get("/src/branch/*", repo.Home)
++	}, publicPage, context.RepoAssignment, context.RepoRefByType(context.RepoRefBranch), context.UnitTypes(), allowPublicSource, repo.SetEditorconfigIfExists)
+ 
+ 	if setting.Repository.EnableFlags {
+ 		m.Group("/{username}/{reponame}/flags", func() {
+--- a/templates/repo/home.tmpl
++++ b/templates/repo/home.tmpl
+@@ -54,7 +54,13 @@
+ 		{{$isHomepage := (eq $n 0)}}
+ 		<div class="repo-button-row">
+ 			<div class="button-sequence tw-gap-y-2">
+-				{{template "repo/branch_dropdown" dict "root" .}}
++				{{if .PublicBrowseBranches}}
++					{{range .PublicBrowseBranches}}
++						<a class="ui basic small compact button" href="{{$.RepoLink}}/src/branch/{{.}}">{{.}}</a>
++					{{end}}
++				{{else}}
++					{{template "repo/branch_dropdown" dict "root" .}}
++				{{end}}
+ 				{{if and .CanCompareOrPull .IsViewBranch (not .Repository.IsArchived)}}
+ 					{{$cmpBranch := ""}}
+ 					{{if ne .Repository.ID .BaseRepo.ID}}
+--- a/templates/custom/body_inner_pre.tmpl
++++ b/templates/custom/body_inner_pre.tmpl
+@@ -0,0 +1,3 @@
++{{if and (not .IsSigned) (or .PageIsExploreRepositories .PublicBrowseBranches)}}
++	<div class="ui info message tw-text-center tw-m-0">You can browse main and master on public repositories. Sign in for other branches, downloads, and Git access.</div>
++{{end}}
+--- a/templates/repo/view_list.tmpl
++++ b/templates/repo/view_list.tmpl
+@@ -1,4 +1,4 @@
+-<table id="repo-files-table" class="ui single line table tw-mt-0" {{if .HasFilesWithoutLatestCommit}}hx-indicator="tr.notready td.message span" hx-trigger="load" hx-swap="morph" hx-get="{{.LastCommitLoaderURL}}"{{end}}>
++<table id="repo-files-table" class="ui single line table tw-mt-0" {{if and .HasFilesWithoutLatestCommit (not .PublicBrowseBranches)}}hx-indicator="tr.notready td.message span" hx-trigger="load" hx-swap="morph" hx-get="{{.LastCommitLoaderURL}}"{{end}}>
+ 	<caption class="tw-sr-only">
+ 		{{ctx.Locale.Tr "repo.files.caption"}}
+ 	</caption>
+@@ -63,7 +63,7 @@
+ 						{{if $commit}}
+ 							{{$commitLink := printf "%s/commit/%s" $.RepoLink (PathEscape $commit.ID.String)}}
+ 							{{RenderCommitMessageLinkSubject $.Context $commit.Message $commitLink ($.Repository.ComposeMetas ctx)}}
+-						{{else}}
++						{{else if not $.PublicBrowseBranches}}
+ 							<div class="ui active tiny slow centered inline"></div>
+ 						{{end}}
+ 					</span>

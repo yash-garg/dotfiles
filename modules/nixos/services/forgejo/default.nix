@@ -23,7 +23,9 @@ in
           type = "postgres";
           createDatabase = true;
         };
-        package = pkgs.forgejo;
+        package = pkgs.forgejo.overrideAttrs (old: {
+          patches = (old.patches or [ ]) ++ [ ./public-branch-browsing.patch ];
+        });
         settings = {
           actions.ENABLED = false;
           api.ENABLE_SWAGGER = false;
