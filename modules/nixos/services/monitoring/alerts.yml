@@ -1,0 +1,60 @@
+groups:
+  - name: host-and-services
+    rules:
+      - alert: ScrapeTargetDown
+        expr: up == 0
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: 'Prometheus cannot scrape {{ $labels.job }} at {{ $labels.instance }}'
+          description: 'On {{ $externalLabels.host }}, check the Prometheus Targets page for the scrape error.'
+      - alert: FilesystemLowSpace
+        expr: |
+          (node_filesystem_avail_bytes{alias="node-exporter",fstype!~"tmpfs|devtmpfs|squashfs|overlay|ramfs"} / node_filesystem_size_bytes < 0.10)
+          and (node_filesystem_avail_bytes < 10 * 1024^3)
+          and (node_filesystem_readonly == 0)
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'Less than 10% and 10 GiB free on {{ $labels.mountpoint }}'
+          description: 'Check free space and growth on {{ $labels.mountpoint }} on {{ $externalLabels.host }}.'
+      - alert: HostMemoryLow
+        expr: node_memory_MemAvailable_bytes{alias="node-exporter"} / node_memory_MemTotal_bytes < 0.05
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: Less than 5% of host memory is available
+          description: 'Check resident memory and swap activity on {{ $externalLabels.host }}.'
+      - alert: PostgreSQLUnavailable
+        expr: (up{job="postgres_exporter"} == 1) unless on (job, instance) (pg_up{job="postgres_exporter"} == 1)
+        for: 3m
+        labels:
+          severity: critical
+        annotations:
+          summary: 'The exporter at {{ $labels.instance }} cannot confirm PostgreSQL is up'
+          description: 'Check postgresql.service and the exporter journal on {{ $externalLabels.host }}.'
+      - alert: PrometheusRuleEvaluationFailed
+        expr: increase(prometheus_rule_evaluation_failures_total{alias="prometheus"}[10m]) > 0
+        labels:
+          severity: warning
+        annotations:
+          summary: 'Prometheus failed to evaluate {{ $labels.rule_group }}'
+          description: 'Check the Prometheus Rules page and journal on {{ $externalLabels.host }}.'
+      - alert: SystemdServiceFailed
+        expr: node_systemd_unit_state{alias="node-exporter",name=~".+[.]service",state="failed"} == 1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: '{{ $labels.name }} is in the failed state'
+          description: 'Check the journal for {{ $labels.name }} on {{ $externalLabels.host }}.'
+      - alert: JournalEntriesDropped
+        expr: sum by (instance, reason) (increase(loki_write_dropped_entries_total{alias="alloy"}[10m])) > 0
+        labels:
+          severity: warning
+        annotations:
+          summary: 'Alloy dropped journal entries ({{ $labels.reason }})'
+          description: 'Check Alloy and Loki on {{ $externalLabels.host }} for write errors or rate limits.'

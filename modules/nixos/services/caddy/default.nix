@@ -172,6 +172,7 @@ let
     if mode == "site" then
       ''
         ${host} {
+          ${accessLog}
           ${handleContent}
         }
       ''
@@ -237,6 +238,22 @@ let
       filterAttrs (_: svc: svc.domain == domain) cfg.services
     );
 
+  # Access logs go to the journal without request URIs, credentials or response headers.
+  accessLog = ''
+    log {
+      output stderr
+      format filter {
+        wrap json
+        fields {
+          request>uri delete
+          request>headers delete
+          resp_headers delete
+          user_id delete
+        }
+      }
+    }
+  '';
+
   # Wildcard domain block with all services
   mkDomainBlock =
     domain:
@@ -252,6 +269,7 @@ let
     in
     ''
       *.${domain} {
+        ${accessLog}
         ${concatStrings (mapAttrsToList mkServerProxy cfg.servers)}
         ${concatStrings serviceHandles}
         handle {
@@ -279,6 +297,7 @@ let
 
   internalListenerConfig = optionalString (cfg.internal.enable && cfg.services != { }) ''
     :${toString cfg.internal.port} {
+      ${accessLog}
       ${concatStrings (
         mapAttrsToList (
           name: svc:
@@ -403,7 +422,7 @@ in
       prometheus.scrapeConfigs = [
         {
           job_name = "caddy";
-          static_configs = [ { targets = [ "localhost:${toString ports.exporters.caddy}" ]; } ];
+          static_configs = [ { targets = [ "localhost:2019" ]; } ];
         }
       ];
     };

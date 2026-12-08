@@ -240,6 +240,20 @@ in
     };
 
     scrapeConfigs = [
+      # Quasar can still alert when the host running Gatus is offline.
+      {
+        job_name = "zenith-monitor";
+        static_configs = [
+          { targets = [ "zenith.${config.dots.services.tailscale.tailnet}:${toString ports.prometheus}" ]; }
+        ];
+        metric_relabel_configs = [
+          {
+            source_labels = [ "__name__" ];
+            regex = "prometheus_config_last_reload_successful";
+            action = "keep";
+          }
+        ];
+      }
       {
         job_name = "mikrotik";
         scrape_interval = "30s";

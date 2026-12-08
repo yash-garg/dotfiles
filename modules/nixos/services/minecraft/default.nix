@@ -129,7 +129,7 @@ in
       };
       ports = [
         "${toString cfg.port}:25565"
-        "${toString ports.exporters.minecraft}:25585"
+        "127.0.0.1:${toString ports.exporters.minecraft}:25585"
         "${toString ports.pl3xmap}:8080"
       ];
       log-driver = "journald";

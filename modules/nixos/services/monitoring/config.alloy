@@ -28,6 +28,6 @@ loki.source.journal "read" {
 
 loki.write "endpoint" {
   endpoint {
-    url = "http://127.0.0.1:3100/loki/api/v1/push"
+    url = "http://127.0.0.1:@lokiPort@/loki/api/v1/push"
   }
 }

@@ -15,7 +15,7 @@ let
         name = mkOpt types.nonEmptyStr name "Display name for the endpoint";
         group = mkOpt types.str "" "Optional group for organizing endpoints";
         url = mkOpt types.nonEmptyStr "" "URL to monitor";
-        interval = mkOpt types.nonEmptyStr "10m" "How often to check the endpoint";
+        interval = mkOpt types.nonEmptyStr "2m" "How often to check the endpoint";
         maxResponseTimeMs =
           mkOpt types.int 1000
             "Max response time in ms for HTTP endpoints; use higher values for external/slow sites";

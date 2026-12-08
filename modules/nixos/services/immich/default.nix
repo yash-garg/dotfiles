@@ -108,7 +108,16 @@ in
       prometheus.scrapeConfigs = [
         {
           job_name = "immich";
-          static_configs = [ { targets = [ "127.0.0.1:${toString ports.exporters.immich}" ]; } ];
+          static_configs = [
+            {
+              targets = [ "127.0.0.1:${toString ports.exporters.immich}" ];
+              labels.worker = "api";
+            }
+            {
+              targets = [ "127.0.0.1:${toString ports.immich.microservices}" ];
+              labels.worker = "microservices";
+            }
+          ];
         }
       ];
 

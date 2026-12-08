@@ -55,18 +55,62 @@ in
         nova = "nova.${tailnet}";
         quasar = "quasar.${tailnet}";
         vortex = "vortex.${tailnet}";
-        postgresCheck = host: group: {
-          inherit group;
-          name = "PostgreSQL";
-          interval = "60s";
-          url =
-            "http://${host}:${toString ports.prometheus}/api/v1/query?query="
-            + escapeURL ''(pg_up{job="postgres_exporter"} == 1) and on (job, instance) (up{job="postgres_exporter"} == 1)'';
+        queryCheck = name: base: query: {
+          inherit name;
+          interval = "1m";
+          maxResponseTimeMs = 5000;
+          url = base + escapeURL query;
           extraConditions = [
             "[STATUS] == 200"
+            "[BODY].status == success"
             "len([BODY].data.result) == 1"
           ];
         };
+        prometheusQuery = host: "http://${host}:${toString ports.prometheus}/api/v1/query?query=";
+        postgresCheck =
+          host: group:
+          (queryCheck "PostgreSQL" (prometheusQuery host)
+            ''(pg_up{job="postgres_exporter"} == 1) and on (job, instance) (up{job="postgres_exporter"} == 1)''
+          )
+          // {
+            inherit group;
+          };
+        monitoringChecks =
+          host: group: suffix:
+          mapAttrs'
+            (
+              key: check:
+              nameValuePair (key + suffix) (
+                {
+                  inherit group;
+                  interval = "1m";
+                  maxResponseTimeMs = 5000;
+                }
+                // check
+              )
+            )
+            {
+              prometheus = {
+                name = "Prometheus";
+                url = "http://${host}:${toString ports.prometheus}/-/ready";
+              };
+              alloy = {
+                name = "Alloy";
+                url = "http://${host}:${toString ports.alloy}/-/healthy";
+              };
+              loki =
+                queryCheck "Loki" "http://${host}:${toString ports.loki}/loki/api/v1/query?query="
+                  ''sum(count_over_time({job="journal", unit="monitoring-heartbeat.service"} |= "journal heartbeat" [15m])) > 0'';
+              alertmanager =
+                queryCheck "Alert delivery" (prometheusQuery host)
+                  ''(up{alias="alertmanager"} == 1) and on () (prometheus_notifications_alertmanagers_discovered > 0) unless on () (sum(increase(alertmanager_notifications_failed_total{integration="webhook"}[10m])) > 0)'';
+            };
+        withMonitoringChecks =
+          endpoints:
+          endpoints
+          // monitoringChecks "localhost" "BOM" "-bom"
+          // monitoringChecks quasar "DEL" ""
+          // monitoringChecks vortex "Vortex" "-vortex";
       in
       {
         actual-budget = enabled // {
@@ -140,7 +184,7 @@ in
 
         gatus = enabled // {
           inherit domain;
-          endpoints = {
+          endpoints = withMonitoringChecks {
             actual-budget = {
               name = "Actual Budget";
               group = "BOM";
@@ -174,7 +218,7 @@ in
             grafana = {
               name = "Grafana";
               group = "BOM";
-              url = "http://localhost:${toString ports.grafana}";
+              url = "http://localhost:${toString ports.grafana}/api/health";
             };
             hister = {
               name = "Hister";
@@ -238,25 +282,10 @@ in
             };
             postgres-primary = postgresCheck "localhost" "BOM";
             postgres-secondary = postgresCheck quasar "DEL";
-            prometheus = {
-              name = "Prometheus";
-              group = "DEL";
-              url = "http://${quasar}:${toString ports.prometheus}";
-            };
-            loki = {
-              name = "Loki";
-              group = "DEL";
-              url = "tcp://${quasar}:${toString ports.loki}";
-            };
             ntopng = {
               name = "Ntopng";
               group = "DEL";
               url = "http://${quasar}:${toString ports.ntopng.webui}";
-            };
-            alloy = {
-              name = "Alloy";
-              group = "DEL";
-              url = "http://${quasar}:${toString ports.alloy}";
             };
             caddy = {
               name = "Caddy";
@@ -305,25 +334,10 @@ in
             };
 
             # BOM: zenith monitoring and public proxy
-            prometheus-bom = {
-              name = "Prometheus";
-              group = "BOM";
-              url = "http://localhost:${toString ports.prometheus}";
-            };
-            loki-bom = {
-              name = "Loki";
-              group = "BOM";
-              url = "tcp://localhost:${toString ports.loki}";
-            };
             caddy-bom = {
               name = "Caddy";
               group = "BOM";
               url = "tcp://localhost:443";
-            };
-            alloy-bom = {
-              name = "Alloy";
-              group = "BOM";
-              url = "http://localhost:${toString ports.alloy}";
             };
           };
         };
@@ -412,18 +426,6 @@ in
 
     virtualisation = enabled;
   };
-
-  services.prometheus.scrapeConfigs = [
-    {
-      job_name = "bgptools-export";
-      scheme = "https";
-      metrics_path = "/prom/76dd5676-5af1-4e32-8716-381770873249";
-      scrape_interval = "30s";
-      static_configs = [
-        { targets = [ "prometheus.bgp.tools" ]; }
-      ];
-    }
-  ];
 
   users.users.yash = {
     isNormalUser = true;

@@ -35,7 +35,7 @@ in
           LISTEN_ADDR = "[::]:${toString ports.miniflux}";
           LOG_DATE_TIME = 1;
           LOG_FORMAT = "json";
-          METRICS_ALLOWED_NETWORKS = "0.0.0.0/0,::/0";
+          METRICS_ALLOWED_NETWORKS = "127.0.0.1/32,::1/128";
           METRICS_COLLECTOR = 1;
           DISABLE_LOCAL_AUTH = 1;
           AUTH_PROXY_HEADER = "Remote-User";
@@ -47,7 +47,7 @@ in
       prometheus.scrapeConfigs = mkIf (config.services.miniflux.config.METRICS_COLLECTOR or 0 == 1) [
         {
           job_name = "miniflux";
-          static_configs = [ { targets = [ config.services.miniflux.config.LISTEN_ADDR ]; } ];
+          static_configs = [ { targets = [ "127.0.0.1:${toString ports.miniflux}" ]; } ];
         }
       ];
 

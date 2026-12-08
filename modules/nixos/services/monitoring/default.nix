@@ -9,6 +9,35 @@ with lib;
 with lib.${namespace};
 let
   cfg = config.${namespace}.services.monitoring;
+  localHost = {
+    name = config.networking.hostName;
+    ip = "127.0.0.1";
+    prometheus = cfg.prometheus.enable;
+    loki = cfg.loki.enable;
+  };
+  hosts = [ localHost ] ++ cfg.grafana.remoteDatasources;
+  datasource =
+    host: type:
+    let
+      isProm = type == "prometheus";
+      service = if isProm then "Prometheus" else "Loki";
+      name = "${service} (${host.name})";
+    in
+    {
+      inherit type name;
+      # Match Grafana's safeUIDFromName so existing dashboard links still resolve.
+      uid = "P" + toUpper (builtins.substring 0 16 (builtins.hashString "sha256" name));
+      access = "proxy";
+      url = "http://${host.ip}:${toString (if isProm then cfg.prometheus.port else cfg.loki.port)}";
+    }
+    // optionalAttrs isProm {
+      isDefault = host.name == localHost.name;
+      jsonData.timeInterval = "1m";
+    };
+  datasourcesFor =
+    host:
+    optional host.prometheus (datasource host "prometheus")
+    ++ optional host.loki (datasource host "loki");
 in
 {
   options.${namespace}.services.monitoring = {
@@ -72,171 +101,14 @@ in
         provision = enabled // {
           dashboards.settings.providers = [
             {
-              name = "BGP Tools";
+              name = "Homelab";
+              folder = "Homelab";
+              type = "file";
               allowUiUpdates = true;
-              options.path = pkgs.fetchurl {
-                name = "bgp-dashboard.json";
-                url = "https://bgp.tools/assets/text/grafana-dash.json";
-                curlOptsList = [
-                  "-A"
-                  "NixOS Grafana Dashboard Provisioning"
-                ];
-                hash = "sha256-ZAdkMiPs1x1KOBVcZjH7MSJ05zAGdEWprNL9UlmgVCs=";
-              };
-            }
-            {
-              name = "Caddy";
-              allowUiUpdates = true;
-              options.path = pkgs.fetchurl {
-                name = "caddy-grafana-dashboard.json";
-                url = "https://grafana.com/api/dashboards/20802/revisions/1/download";
-                hash = "sha256-vSt63PakGp5NzKFjbU5Yh0nDbKET5QRWp5nusM76/O4=";
-              };
-            }
-            {
-              name = "Gatus";
-              allowUiUpdates = true;
-              options.path = pkgs.fetchurl {
-                name = "gatus-grafana-dashboard.json";
-                url = "https://raw.githubusercontent.com/TwiN/gatus/refs/heads/master/.examples/docker-compose-grafana-prometheus/grafana/provisioning/dashboards/gatus.json";
-                hash = "sha256-qXo73c9rR30nxjnnkh3e7gd3GKkMi0kaVxJFBHCDq1o=";
-              };
-            }
-            {
-              name = "Node Exporter Full";
-              allowUiUpdates = true;
-              options.path = pkgs.fetchurl {
-                name = "node-exporter-full-41-grafana-dashboard.json";
-                url = "https://grafana.com/api/dashboards/1860/revisions/41/download";
-                hash = "sha256-EywgxEayjwNIGDvSmA/S56Ld49qrTSbIYFpeEXBJlTs=";
-              };
-            }
-            {
-              name = "Miniflux";
-              allowUiUpdates = true;
-              options.path = pkgs.fetchurl {
-                name = "miniflux-grafana-dashboard.json";
-                url = "https://raw.githubusercontent.com/miniflux/v2/e8f5c2446c9acfb89f0bf67176ce4c32e3ca9618/contrib/grafana/dashboard.json";
-                hash = "sha256-U7Hp3eXXEnfPvJMhUkQkvtUrZw0nG3oa4bQ+gRcVmoE=";
-              };
-            }
-            {
-              name = "Minecraft (Fabric)";
-              allowUiUpdates = true;
-              options.path = pkgs.fetchurl {
-                name = "minecraft-fabric-grafana-dashboard.json";
-                url = "https://grafana.com/api/dashboards/14492/revisions/4/download";
-                hash = "sha256-vdJGG9BZaTawR5b88qgWcjVI/LlrEycPiKrqeQB/V30=";
-              };
-            }
-            {
-              name = "NVIDIA GPU Metrics";
-              allowUiUpdates = true;
-              options.path = pkgs.fetchurl {
-                name = "nvidia-gpu-metrics-1-grafana-dashboard.json";
-                url = "https://grafana.com/api/dashboards/14574/revisions/11/download";
-                hash = "sha256-0qQ+nVYZ9skOsGhpIFbTtxSkYxe7yRv6WF/56/lbgpw=";
-              };
-            }
-            {
-              name = "PostgresSQL Database";
-              allowUiUpdates = true;
-              options.path = pkgs.fetchurl {
-                name = "postgres-database-8-grafana-dashboard.json";
-                url = "https://grafana.com/api/dashboards/9628/revisions/8/download";
-                hash = "sha256-UhusNAZbyt7fJV/DhFUK4FKOmnTpG0R15YO2r+nDnMc=";
-              };
-            }
-            {
-              name = "Systemd Exporter";
-              allowUiUpdates = true;
-              options.path = pkgs.fetchurl {
-                name = "systemd-exporter-3-grafana-dashboard.json";
-                url = "https://grafana.com/api/dashboards/23844/revisions/3/download";
-                hash = "sha256-/wpWvsZS4i8vkxQI/6qhsiwv1cDVWQBk31ZDFFxu8H4=";
-              };
-            }
-            {
-              name = "Alertmanager";
-              allowUiUpdates = true;
-              options.path = pkgs.fetchurl {
-                name = "alertmanager-4-grafana-dashboard.json";
-                url = "https://grafana.com/api/dashboards/9578/revisions/4/download";
-                hash = "sha256-/scCKBKqTjRKKImIrEYLBKGweOUnkx+QsD5yLfdXW5o=";
-              };
-            }
-            {
-              name = "Prometheus Overview";
-              allowUiUpdates = true;
-              options.path = pkgs.fetchurl {
-                name = "prometheus-overview-2-grafana-dashboard.json";
-                url = "https://grafana.com/api/dashboards/3662/revisions/2/download";
-                hash = "sha256-+nsi8/dYNvGVGV+ftfO1gSAQbO5GpZwW480T5mHMM4Q=";
-              };
-            }
-            {
-              name = "Loki Global Metrics";
-              allowUiUpdates = true;
-              options.path = pkgs.fetchurl {
-                name = "loki-global-metrics-1-grafana-dashboard.json";
-                url = "https://grafana.com/api/dashboards/13407/revisions/1/download";
-                hash = "sha256-1sxTDSEwi2O/Ce+rWqqhMvsYEJeELBfkb9W2R6cDjcU=";
-              };
-            }
-            {
-              name = "MikroTik Monitoring";
-              allowUiUpdates = true;
-              options.path = pkgs.fetchurl {
-                name = "mikrotik-monitoring-9-grafana-dashboard.json";
-                url = "https://grafana.com/api/dashboards/14420/revisions/9/download";
-                hash = "sha256-Zb08lL9K83vCHqP7T3aaqoV1HFDayBY7hVWr++2lpng=";
-              };
-            }
-            {
-              name = "Authelia";
-              allowUiUpdates = true;
-              options.path = pkgs.fetchurl {
-                name = "authelia-grafana-dashboard.json";
-                url = "https://raw.githubusercontent.com/authelia/authelia/master/examples/grafana-dashboards/simple.json";
-                hash = "sha256-y+WbEev4ezdJyorjnnZi37CL1Pd9PxYAvl5N0hsFJnk=";
-              };
+              options.path = ./dashboards;
             }
           ];
-          datasources.settings.datasources =
-            let
-              localDatasources = [
-                {
-                  name = "Prometheus (${config.networking.hostName})";
-                  type = "prometheus";
-                  access = "proxy";
-                  url = "http://127.0.0.1:${toString config.services.prometheus.port}";
-                }
-              ]
-              ++ (optional cfg.loki.enable {
-                name = "Loki (${config.networking.hostName})";
-                type = "loki";
-                access = "proxy";
-                url = "http://127.0.0.1:${toString config.services.loki.configuration.server.http_listen_port}";
-              });
-              remoteDatasources = flatten (
-                map (
-                  remote:
-                  (optional remote.prometheus {
-                    name = "Prometheus (${remote.name})";
-                    type = "prometheus";
-                    access = "proxy";
-                    url = "http://${remote.ip}:${toString config.services.prometheus.port}";
-                  })
-                  ++ (optional remote.loki {
-                    name = "Loki (${remote.name})";
-                    type = "loki";
-                    access = "proxy";
-                    url = "http://${remote.ip}:${toString config.services.loki.configuration.server.http_listen_port}";
-                  })
-                ) cfg.grafana.remoteDatasources
-              );
-            in
-            localDatasources ++ remoteDatasources;
+          datasources.settings.datasources = concatMap datasourcesFor hosts;
         };
         settings =
           let
@@ -351,16 +223,32 @@ in
 
       prometheus = enabled // {
         inherit (cfg.prometheus) enable port;
-        extraFlags = [ "--web.enable-admin-api" ];
+        globalConfig.external_labels.host = config.networking.hostName;
+        ruleFiles = [ ./alerts.yml ];
+
         alertmanager = enabled // {
           port = ports.alertmanager;
+          listenAddress = "127.0.0.1";
+          extraFlags = [ "--cluster.listen-address=" ];
           configuration = {
-            route.receiver = "ntfy";
+            route = {
+              receiver = "ntfy";
+              group_by = [
+                "host"
+                "alertname"
+              ];
+              group_wait = "30s";
+              group_interval = "5m";
+              repeat_interval = "4h";
+            };
             receivers = [
               {
                 name = "ntfy";
                 webhook_configs = [
-                  { url = "http://127.0.0.1:${toString ports.alertmanager-ntfy}/hook"; }
+                  {
+                    url = "http://127.0.0.1:${toString ports.alertmanager-ntfy}/hook";
+                    send_resolved = true;
+                  }
                 ];
               }
             ];
@@ -387,9 +275,11 @@ in
         exporters = {
           node = enabled // {
             enabledCollectors = [ "systemd" ];
+            listenAddress = "127.0.0.1";
             port = ports.exporters.node;
           };
           systemd = enabled // {
+            listenAddress = "127.0.0.1";
             port = ports.exporters.systemd;
           };
         };
@@ -413,7 +303,19 @@ in
                 targets = [ "127.0.0.1:${toString config.services.prometheus.exporters.systemd.port}" ];
                 labels.alias = "systemd";
               }
-            ];
+            ]
+            ++ optional cfg.alloy.enable {
+              targets = [ "127.0.0.1:${toString cfg.alloy.port}" ];
+              labels.alias = "alloy";
+            }
+            ++ optional cfg.grafana.enable {
+              targets = [ "127.0.0.1:${toString cfg.grafana.port}" ];
+              labels.alias = "grafana";
+            }
+            ++ optional cfg.loki.enable {
+              targets = [ "127.0.0.1:${toString cfg.loki.port}" ];
+              labels.alias = "loki";
+            };
           }
         ];
       };
@@ -426,14 +328,23 @@ in
     };
 
     environment.etc."alloy/config.alloy" = mkIf cfg.alloy.enable {
-      source = ./config.alloy;
+      source = pkgs.replaceVars ./config.alloy { lokiPort = toString cfg.loki.port; };
     };
 
-    systemd.services.alloy = mkIf cfg.alloy.enable {
+    # Gatus looks for this exact journal entry through each host's Loki query API.
+    systemd.services.monitoring-heartbeat = mkIf (cfg.alloy.enable && cfg.loki.enable) {
       serviceConfig = {
-        User = "root";
-        Group = "root";
-        DynamicUser = mkForce false;
+        Type = "oneshot";
+        DynamicUser = true;
+        ExecStart = "${pkgs.coreutils}/bin/echo journal heartbeat";
+        StandardOutput = "journal";
+      };
+    };
+    systemd.timers.monitoring-heartbeat = mkIf (cfg.alloy.enable && cfg.loki.enable) {
+      wantedBy = [ "timers.target" ];
+      timerConfig = {
+        OnBootSec = "1m";
+        OnUnitActiveSec = "5m";
       };
     };
 

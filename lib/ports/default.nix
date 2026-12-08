@@ -15,7 +15,6 @@
     crowdsec = 9012;
     exporters = {
       authelia = 9013;
-      caddy = 9014;
       crowdsec = 9015;
       immich = 9016;
       minecraft = 9017;

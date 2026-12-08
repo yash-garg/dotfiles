@@ -1,0 +1,71 @@
+rule_files:
+  - alerts.yml
+evaluation_interval: 1m
+tests:
+  - name: Fire for sustained failures and clear on recovery
+    interval: 1m
+    input_series:
+      - series: 'up{job="postgres_exporter",instance="db"}'
+        values: '1x4 0x5 1x5'
+      - series: 'pg_up{job="postgres_exporter",instance="db"}'
+        values: '0x4 stale _x5 1x4'
+      - series: 'node_filesystem_avail_bytes{alias="node-exporter",mountpoint="/"}'
+        values: '5x16 80'
+      - series: 'node_filesystem_size_bytes{alias="node-exporter",mountpoint="/"}'
+        values: '100x17'
+      - series: 'node_filesystem_readonly{alias="node-exporter",mountpoint="/"}'
+        values: '0x17'
+      - series: 'node_memory_MemAvailable_bytes{alias="node-exporter"}'
+        values: '4x16 50'
+      - series: 'node_memory_MemTotal_bytes{alias="node-exporter"}'
+        values: '100x17'
+      - series: 'node_systemd_unit_state{alias="node-exporter",name="example.service",type="notify",state="failed"}'
+        values: '1x6 0x11'
+      - series: 'prometheus_rule_evaluation_failures_total{alias="prometheus",rule_group="test"}'
+        values: '0 1x16'
+    promql_expr_test:
+      - expr: 'count by (alertname) (ALERTS{alertstate="firing"})'
+        eval_time: 4m
+        exp_samples:
+          - { labels: '{alertname="PostgreSQLUnavailable"}', value: 1 }
+          - { labels: '{alertname="PrometheusRuleEvaluationFailed"}', value: 1 }
+      - expr: 'count by (alertname) (ALERTS{alertstate="firing"})'
+        eval_time: 6m
+        exp_samples:
+          - { labels: '{alertname="SystemdServiceFailed"}', value: 1 }
+          - { labels: '{alertname="PrometheusRuleEvaluationFailed"}', value: 1 }
+      - expr: 'count by (alertname) (ALERTS{alertstate="firing"})'
+        eval_time: 10m
+        exp_samples:
+          - { labels: '{alertname="ScrapeTargetDown"}', value: 1 }
+      - expr: 'count by (alertname) (ALERTS{alertstate="firing"})'
+        eval_time: 16m
+        exp_samples:
+          - { labels: '{alertname="FilesystemLowSpace"}', value: 1 }
+          - { labels: '{alertname="HostMemoryLow"}', value: 1 }
+      - expr: 'ALERTS{alertstate="firing"}'
+        eval_time: 17m
+        exp_samples: []
+  - name: Missing database metric while the exporter still responds
+    interval: 1m
+    input_series:
+      - series: 'up{job="postgres_exporter",instance="db"}'
+        values: '1x5'
+    promql_expr_test:
+      - expr: 'count(ALERTS{alertname="PostgreSQLUnavailable",alertstate="firing"})'
+        eval_time: 3m
+        exp_samples:
+          - { labels: '{}', value: 1 }
+  - name: An actual log drop triggers the partial data loss alert
+    interval: 1m
+    input_series:
+      - series: 'loki_write_dropped_entries_total{alias="alloy",instance="local",reason="rate_limited"}'
+        values: '0x2 3x12'
+    promql_expr_test:
+      - expr: 'count(ALERTS{alertname="JournalEntriesDropped",alertstate="firing"})'
+        eval_time: 4m
+        exp_samples:
+          - { labels: '{}', value: 1 }
+      - expr: 'ALERTS{alertname="JournalEntriesDropped",alertstate="firing"}'
+        eval_time: 14m
+        exp_samples: []

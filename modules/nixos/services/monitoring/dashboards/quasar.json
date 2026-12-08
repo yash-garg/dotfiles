@@ -1,0 +1,425 @@
+{
+  "panels": [
+    {
+      "datasource": { "type": "prometheus", "uid": "P21E433C95311AC4A" },
+      "fieldConfig": {
+        "defaults": { "unit": "short" }
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "id": 1,
+      "targets": [
+        {
+          "expr": "up",
+          "legendFormat": "{{job}} {{alias}} {{instance}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Scrape health by target",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "P21E433C95311AC4A" },
+      "fieldConfig": {
+        "defaults": { "unit": "short" }
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "id": 2,
+      "targets": [
+        {
+          "expr": "sum(ALERTS{alertstate=\"firing\"}) or (0 * max(up{alias=\"prometheus\"}))",
+          "legendFormat": "Alerts",
+          "refId": "A"
+        }
+      ],
+      "title": "Firing alerts",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "P21E433C95311AC4A" },
+      "fieldConfig": {
+        "defaults": { "unit": "percentunit" }
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "id": 3,
+      "targets": [
+        {
+          "expr": "1 - avg(rate(node_cpu_seconds_total{alias=\"node-exporter\",mode=\"idle\"}[$__rate_interval]))",
+          "legendFormat": "CPU",
+          "refId": "A"
+        }
+      ],
+      "title": "CPU utilization",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "P21E433C95311AC4A" },
+      "fieldConfig": {
+        "defaults": { "unit": "bytes" }
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "id": 4,
+      "targets": [
+        {
+          "expr": "node_memory_MemAvailable_bytes{alias=\"node-exporter\"}",
+          "legendFormat": "Available",
+          "refId": "A"
+        }
+      ],
+      "title": "Available memory",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "P21E433C95311AC4A" },
+      "fieldConfig": {
+        "defaults": { "unit": "bytes" }
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 16 },
+      "id": 5,
+      "targets": [
+        {
+          "expr": "node_filesystem_avail_bytes{alias=\"node-exporter\",fstype!~\"tmpfs|devtmpfs|squashfs|overlay|ramfs\"} and (node_filesystem_readonly == 0)",
+          "legendFormat": "{{mountpoint}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Free disk space",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "P21E433C95311AC4A" },
+      "fieldConfig": {
+        "defaults": { "unit": "s" }
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 16 },
+      "id": 6,
+      "targets": [
+        {
+          "expr": "scrape_duration_seconds",
+          "legendFormat": "{{job}} {{alias}} {{instance}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Scrape duration",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "P21E433C95311AC4A" },
+      "fieldConfig": {
+        "defaults": { "unit": "short" }
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 24 },
+      "id": 7,
+      "targets": [
+        {
+          "expr": "sum(node_systemd_unit_state{alias=\"node-exporter\",name=~\".+[.]service\",state=\"failed\"})",
+          "legendFormat": "Failed",
+          "refId": "A"
+        }
+      ],
+      "title": "Failed systemd services",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "P21E433C95311AC4A" },
+      "fieldConfig": {
+        "defaults": { "unit": "ops" }
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 24 },
+      "id": 8,
+      "targets": [
+        {
+          "expr": "rate(prometheus_tsdb_head_samples_appended_total{alias=\"prometheus\"}[$__rate_interval])",
+          "legendFormat": "Samples/s",
+          "refId": "A"
+        }
+      ],
+      "title": "Prometheus samples ingested",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "P21E433C95311AC4A" },
+      "fieldConfig": {
+        "defaults": { "unit": "reqps" }
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 32 },
+      "id": 9,
+      "targets": [
+        {
+          "expr": "sum by (code) (rate(caddy_http_request_duration_seconds_count{job=\"caddy\",handler=\"reverse_proxy\"}[$__rate_interval]))",
+          "legendFormat": "HTTP {{code}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Proxied HTTP responses",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "P21E433C95311AC4A" },
+      "fieldConfig": {
+        "defaults": { "unit": "s" }
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 32 },
+      "id": 10,
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(caddy_http_request_duration_seconds_bucket{job=\"caddy\",handler=\"reverse_proxy\"}[$__rate_interval])))",
+          "legendFormat": "p95",
+          "refId": "A"
+        }
+      ],
+      "title": "Proxy request latency (95th percentile)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "P21E433C95311AC4A" },
+      "fieldConfig": {
+        "defaults": { "unit": "Bps" }
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 40 },
+      "id": 11,
+      "targets": [
+        {
+          "expr": "sum(rate(loki_distributor_bytes_received_total{alias=\"loki\"}[$__rate_interval]))",
+          "legendFormat": "Bytes/s",
+          "refId": "A"
+        }
+      ],
+      "title": "Log ingestion",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "P21E433C95311AC4A" },
+      "fieldConfig": {
+        "defaults": { "unit": "short" }
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 40 },
+      "id": 12,
+      "targets": [
+        {
+          "expr": "pg_up{job=\"postgres_exporter\"} and on (job,instance) (up{job=\"postgres_exporter\"} == 1)",
+          "legendFormat": "Connected",
+          "refId": "A"
+        }
+      ],
+      "title": "PostgreSQL reachability",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "P21E433C95311AC4A" },
+      "fieldConfig": {
+        "defaults": { "unit": "short" }
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 48 },
+      "id": 13,
+      "targets": [
+        {
+          "expr": "pg_stat_database_numbackends{job=\"postgres_exporter\",datname!=\"\"}",
+          "legendFormat": "{{datname}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Database connections",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "P21E433C95311AC4A" },
+      "fieldConfig": {
+        "defaults": { "unit": "ops" }
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 48 },
+      "id": 14,
+      "targets": [
+        {
+          "expr": "rate(pg_stat_database_xact_commit{job=\"postgres_exporter\",datname!=\"\"}[$__rate_interval])",
+          "legendFormat": "{{datname}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Database commits",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "P21E433C95311AC4A" },
+      "fieldConfig": {
+        "defaults": { "unit": "Bps" }
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 56 },
+      "id": 15,
+      "targets": [
+        {
+          "expr": "rate(ifHCInOctets{job=\"mikrotik\"}[$__rate_interval])",
+          "legendFormat": "{{ifName}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Router receive rate",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "P21E433C95311AC4A" },
+      "fieldConfig": {
+        "defaults": { "unit": "Bps" }
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 56 },
+      "id": 16,
+      "targets": [
+        {
+          "expr": "rate(ifHCOutOctets{job=\"mikrotik\"}[$__rate_interval])",
+          "legendFormat": "{{ifName}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Router transmit rate",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "P21E433C95311AC4A" },
+      "fieldConfig": {
+        "defaults": { "unit": "percentunit" }
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 64 },
+      "id": 17,
+      "targets": [
+        {
+          "expr": "nvidia_smi_utilization_gpu_ratio{job=\"nvidia-exporter\"}",
+          "legendFormat": "{{uuid}}",
+          "refId": "A"
+        }
+      ],
+      "title": "GPU utilization",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "P21E433C95311AC4A" },
+      "fieldConfig": {
+        "defaults": { "unit": "celsius" }
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 64 },
+      "id": 18,
+      "targets": [
+        {
+          "expr": "nvidia_smi_temperature_gpu{job=\"nvidia-exporter\"}",
+          "legendFormat": "{{uuid}}",
+          "refId": "A"
+        }
+      ],
+      "title": "GPU temperature",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "P21E433C95311AC4A" },
+      "fieldConfig": {
+        "defaults": { "unit": "short" }
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 72 },
+      "id": 19,
+      "targets": [
+        {
+          "expr": "miniflux_broken_feeds{job=\"miniflux\"}",
+          "legendFormat": "Feeds",
+          "refId": "A"
+        }
+      ],
+      "title": "Broken feeds",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "P21E433C95311AC4A" },
+      "fieldConfig": {
+        "defaults": { "unit": "ops" }
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 72 },
+      "id": 22,
+      "targets": [
+        {
+          "expr": "sum by (reason) (rate(loki_write_dropped_entries_total{alias=\"alloy\"}[$__rate_interval]))",
+          "legendFormat": "{{reason}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Journal entries dropped per second",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "P21E433C95311AC4A" },
+      "fieldConfig": {
+        "defaults": { "unit": "short" }
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 80 },
+      "id": 23,
+      "targets": [
+        {
+          "expr": "scrape_samples_scraped{job=\"immich\"}",
+          "legendFormat": "{{worker}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Immich metrics per worker",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "P21E433C95311AC4A" },
+      "fieldConfig": {
+        "defaults": { "unit": "reqps" }
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 80 },
+      "id": 24,
+      "targets": [
+        {
+          "expr": "sum by (code) (rate(http_requests_received_total{job=\"jellyfin\"}[$__rate_interval]))",
+          "legendFormat": "HTTP {{code}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Jellyfin HTTP requests",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "loki", "uid": "P30748679AE58C0D6" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 88 },
+      "id": 20,
+      "options": {
+        "showTime": true,
+        "sortOrder": "Descending"
+      },
+      "targets": [
+        {
+          "expr": "{job=\"journal\",host=\"quasar\"}",
+          "maxLines": 200,
+          "queryType": "range",
+          "refId": "A"
+        }
+      ],
+      "title": "System journal",
+      "type": "logs"
+    },
+    {
+      "datasource": { "type": "loki", "uid": "P30748679AE58C0D6" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 88 },
+      "id": 21,
+      "options": {
+        "showTime": true,
+        "sortOrder": "Descending"
+      },
+      "targets": [
+        {
+          "expr": "{job=\"journal\",unit=\"caddy.service\"} |= \"http.log.access\"",
+          "maxLines": 200,
+          "queryType": "range",
+          "refId": "A"
+        }
+      ],
+      "title": "Caddy access log",
+      "type": "logs"
+    }
+  ],
+  "refresh": "1m",
+  "schemaVersion": 39,
+  "tags": [
+    "homelab",
+    "quasar"
+  ],
+  "time": { "from": "now-6h", "to": "now" },
+  "title": "quasar / Operations",
+  "uid": "homelab-quasar"
+}
