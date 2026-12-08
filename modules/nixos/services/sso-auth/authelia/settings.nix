@@ -384,7 +384,6 @@ in
     address = "unix:///run/postgresql";
     database = "authelia-main";
     username = "authelia-main";
-    password = "authelia-main";
   };
 
   server = {

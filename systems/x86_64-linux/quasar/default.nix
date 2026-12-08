@@ -169,7 +169,10 @@ in
       };
 
       postgres = enabled // {
-        package = pkgs.postgresql_16;
+        package = pkgs.postgresql_19;
+        backup = enabled // {
+          repositoryPath = "postgresql/quasar";
+        };
       };
 
       restic = enabled;
@@ -212,6 +215,18 @@ in
           options = [ "NOPASSWD" ];
         }
       ];
+    }
+  ];
+
+  networking.networkmanager.dispatcherScripts = [
+    {
+      source = pkgs.writeShellScript "quasar-wan-ipv6" ''
+        if [ "$1" = "ens12" ] && [ "$2" = "up" ]; then
+          ${pkgs.iproute2}/bin/ip -6 addr replace 2405:201:4019:7033:5054:ff:fed0:31f1/64 dev ens12
+          ${pkgs.iproute2}/bin/ip -6 route replace default via fe80::6f4:1cff:fe78:eac4 dev ens12 metric 1024
+        fi
+      '';
+      type = "basic";
     }
   ];
 
