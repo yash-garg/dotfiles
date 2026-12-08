@@ -8,73 +8,20 @@ with lib;
 with lib.${namespace};
 let
   inherit (config.${namespace}.services.authelia) domain;
+  access = import ./access-policy.nix { inherit domain; };
+  withClientPolicy =
+    client:
+    let
+      policy = access.clientPolicies.${client.client_id};
+    in
+    client // optionalAttrs (policy != null) { authorization_policy = policy; };
   base_dn = "dc=${concatStringsSep ",dc=" (splitString "." domain)}";
 in
 {
   default_2fa_method = "webauthn";
   theme = "auto";
 
-  access_control = {
-    default_policy = "deny";
-    networks = [
-      {
-        name = "local";
-        networks = [
-          "127.0.0.0/8"
-        ];
-      }
-    ];
-    rules = [
-      {
-        domain = "auth.${domain}";
-        policy = "two_factor";
-      }
-      {
-        domain = "books.${domain}";
-        policy = "bypass";
-        resources = [ "^/opds(/.*)?$" ];
-      }
-      {
-        domain = "books.${domain}";
-        policy = "two_factor";
-        subject = [
-          "group:internal"
-          "group:books-users"
-        ];
-      }
-      {
-        domain = "links.${domain}";
-        policy = "bypass";
-        resources = [ "^/api(/.*)?$" ];
-      }
-      {
-        domain = "paperless.${domain}";
-        policy = "bypass";
-        resources = [
-          "^/api(/.*)?$"
-          "^/share(/.*)?$"
-        ];
-      }
-      {
-        domain = "notes.${domain}";
-        policy = "bypass";
-        resources = [ "^/api(/.*)?$" ];
-      }
-      {
-        domain = "rss.${domain}";
-        policy = "bypass";
-        resources = [
-          "^/fever(/.*)?$"
-          "^/v1(/.*)?$"
-        ];
-      }
-      {
-        domain = "*.${domain}";
-        policy = "two_factor";
-        subject = [ "group:internal" ];
-      }
-    ];
-  };
+  inherit (access) access_control;
 
   authentication_backend =
     let
@@ -139,62 +86,13 @@ in
           "preferred_username"
         ];
       };
-      authorization_policies = {
-        internal_two_factor = {
-          default_policy = "deny";
-          rules = [
-            {
-              policy = "two_factor";
-              subject = [ "group:internal" ];
-            }
-          ];
-        };
-        mealie_access = {
-          default_policy = "deny";
-          rules = [
-            {
-              policy = "two_factor";
-              subject = [
-                "group:internal"
-                "group:mealie-admins"
-                "group:mealie-users"
-              ];
-            }
-          ];
-        };
-        immich_access = {
-          default_policy = "deny";
-          rules = [
-            {
-              policy = "two_factor";
-              subject = [
-                "group:internal"
-                "group:immich-users"
-              ];
-            }
-          ];
-        };
-        jellyfin_access = {
-          default_policy = "deny";
-          rules = [
-            {
-              policy = "two_factor";
-              subject = [
-                "group:internal"
-                "group:jellyfin-admins"
-                "group:jellyfin-users"
-              ];
-            }
-          ];
-        };
-      };
-      clients = [
+      inherit (access) authorization_policies;
+      clients = map withClientPolicy [
         {
           client_id = "actual-budget";
           client_name = "Actual Budget";
           client_secret = "$pbkdf2-sha512$310000$iWomIaFYWHHBwj3ILVzL.Q$l9rRfes89uaXIGQnSZqtlLsAa8zMkjHWvUL39mnjHXBq.bokav5Z.dc3.mcUZxkW.5M64InDQZ5eg/81HWlETA";
           public = false;
-          authorization_policy = "internal_two_factor";
           grant_types = [
             "authorization_code"
           ];
@@ -235,7 +133,6 @@ in
           client_name = "Forgejo";
           client_secret = "$pbkdf2-sha512$310000$jZCkAHO4SX26j3DUiyRpfw$kbL7tPjDrbLK4YtFt7kLLKl2LfWoWghrp8bJFCfmKGCgKa2RXUiu1B2C/Tx19Xfn38J7z/ToB0ckgvp15CY99A";
           public = false;
-          authorization_policy = "internal_two_factor";
           grant_types = [
             "authorization_code"
           ];
@@ -256,7 +153,6 @@ in
           client_name = "Immich";
           client_secret = "$pbkdf2-sha512$310000$we2.VRlN/pvtnZoUt0.kpw$qRAAKL..H4GnzEzMiMH.MPoXLy0IB3BslhB2.0gTVK99cuAyQEOsNNQ052huyqgpwdpTHVfaU68CmUzC.gnLGg";
           public = false;
-          authorization_policy = "immich_access";
           redirect_uris = [
             "https://photos.${domain}/auth/login"
             "https://photos.${domain}/user-settings"
@@ -277,7 +173,6 @@ in
           client_name = "Hister";
           client_secret = "$pbkdf2-sha512$310000$fN5dX9GMK8Y/3t/NIiQMLg$qcerv.R.qx6P5M0MyKpyKpqe8UoWpa1dyOr6Ky3cZYO5tRKOU.5DEiujR/DQjtOsHzvbbuUOa5H0o.vVkDOJsg";
           public = false;
-          authorization_policy = "internal_two_factor";
           require_pkce = false;
           grant_types = [ "authorization_code" ];
           redirect_uris = [
@@ -296,7 +191,6 @@ in
           client_name = "Jellyfin";
           client_secret = "$pbkdf2-sha512$310000$6MaPLvchHznyIyOpGM0pjw$wIBCSHF5R57zG9DtXyDn65jhPpkBL63/4PXh.MSYbiRxln.jg65OAF.E.cluk9ljSayfy1GemMYMAZG82JcwFg";
           public = false;
-          authorization_policy = "jellyfin_access";
           redirect_uris = [
             "https://stream.${domain}/sso/OID/redirect/authelia"
             "https://jf.home.${domain}/sso/OID/redirect/authelia"
@@ -341,7 +235,6 @@ in
           client_name = "Mealie";
           client_secret = "$pbkdf2-sha512$310000$2134vs5nM5P6LhYDJEGIKg$kJ4ddV127kSLE7FcVHReV/mZ9d6rjT.mntrKqoh.8WndDhoCLf3laThkNbvYnQKGu6wo3FNNuGMkmD0tNP8Xsg";
           public = false;
-          authorization_policy = "mealie_access";
           grant_types = [ "authorization_code" ];
           redirect_uris = [
             "https://meals.${domain}/login"
