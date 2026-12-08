@@ -189,6 +189,31 @@ in
     dots.services.caddy.services.fs = {
       upstream = "127.0.0.1:${toString port}";
       auth = false; # The WebClient uses Authelia via OIDC.
+      extraConfig = ''
+        @entry {
+          method GET
+          path / /web /web/ /web/client /web/client/
+        }
+        redir @entry /web/client/files 302
+
+        # Keep the requested folder when SFTPGo asks a visitor to sign in.
+        @files {
+          method GET
+          path /web/client/files
+        }
+        header @files >Location ^/web/client/login$ /web/client/login?next={%uri}
+
+        # Show SFTPGo's retry button after a logout or failed OIDC callback.
+        @loginResult path /web/client/logout /web/oidc/redirect
+        header @loginResult >Location ^/web/client/login$ /web/client/login?manual=1
+
+        @signIn {
+          method GET
+          path /web/client/login
+          not query manual=1
+        }
+        rewrite @signIn /web/client/oidclogin
+      '';
     };
   };
 }
