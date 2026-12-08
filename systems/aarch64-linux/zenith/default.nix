@@ -314,6 +314,7 @@ in
               extraConditions = [
                 "[STATUS] == 200"
                 "[BODY] == ok"
+                "[CERTIFICATE_EXPIRATION] > 168h"
               ];
             };
             sonarr = {
