@@ -1,5 +1,6 @@
 keys:
   - &personal age1nn5xascw770dyjnga00ptpy3nuxuhunygajkekdaa7sjfx74msss63crpw
+  - &astra_touch_id age1se1qdc9hrafjprfgrqj6ncp5up5aty55xjryew0lpvc5arf4hx4hjl475kt0du
   - &apollo age1883ex3qm7gh9f5t90czvagslvna0wlt79nks5pqmy20jfy3z6qcqd8a0rq
   - &ares age1gjpkkr3vp8xaswzmnywl9zalkgja3v6y3eqy4rthk2nxdssvk3lq6gsfsl
   - &astra age1mchyxdcsrxqly8esmfa8d3urgq99kae25e6kn606v6dt6r7z7v7q8ezly5
@@ -12,32 +13,32 @@ keys:
 creation_rules:
   - path_regex: ^secrets/((actual|gatus|grafana|hister|linkding|lldap|vaultwarden)\.env|(authelia|plausible|users/zenith)\.yaml|oidc\.key)$
     key_groups:
-      - age: [*personal, *zenith]
+      - age: [*personal, *astra_touch_id, *zenith]
 
   - path_regex: ^secrets/((frigate|mealie|miniflux|paperless)\.env|(asterisk|immich|qui|sftpgo|snmp-auth|users/quasar)\.yaml)$
     key_groups:
-      - age: [*personal, *quasar]
+      - age: [*personal, *astra_touch_id, *quasar]
 
   - path_regex: ^secrets/(minecraft\.env|users/vortex\.yaml)$
     key_groups:
-      - age: [*personal, *vortex]
+      - age: [*personal, *astra_touch_id, *vortex]
 
   - path_regex: ^secrets/((cloudflare|pushover|restic)\.env|tailscale\.yaml|cert\.pem)$
     key_groups:
-      - age: [*personal, *quasar, *vortex, *zenith]
+      - age: [*personal, *astra_touch_id, *quasar, *vortex, *zenith]
 
   - path_regex: ^secrets/\.gitconfig-personal$
     key_groups:
-      - age: [*personal, *astra]
+      - age: [*personal, *astra_touch_id, *astra]
 
   - path_regex: ^secrets/\.gitconfig-work$
     key_groups:
-      - age: [*personal, *aurora]
+      - age: [*personal, *astra_touch_id, *aurora]
 
   - path_regex: ^secrets/opencode\.yaml$
     key_groups:
-      - age: [*personal, *astra, *aurora, *quasar, *vortex, *zenith]
+      - age: [*personal, *astra_touch_id, *astra, *aurora, *quasar, *vortex, *zenith]
 
   # New files and secrets for inactive services start with recovery access only.
   - key_groups:
-      - age: [*personal]
+      - age: [*personal, *astra_touch_id]

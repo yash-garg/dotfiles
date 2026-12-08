@@ -11,7 +11,7 @@ A list of all hosts currently in use by me.
 
 ## SOPS recipients
 
-`.sops.yaml` grants the personal recovery identity access to every file. Each active secret also lists the machines that consume it through NixOS, Darwin or Home Manager. Files for inactive services use the recovery identity alone. Keep values with different consumers in separate files, as with the per-host password hashes under `secrets/users/`.
+`.sops.yaml` grants the personal recovery identity and Astra's Secure Enclave identity access to every file. Active secrets also list the machines that consume them through NixOS, Darwin or Home Manager. Keep values with different consumers in separate files, as with the per-host password hashes under `secrets/users/`.
 
 When enabling or moving a service, update its recipient rule and run `sops updatekeys --yes secrets/FILE` with an existing authorized identity. Verify decryption on the destination before switching the service. When removing a machine, also run `sops rotate --in-place secrets/FILE` with a remaining identity before committing. This changes the SOPS data key. Credentials exposed in earlier Git revisions need rotation at the service to revoke their use.
 
