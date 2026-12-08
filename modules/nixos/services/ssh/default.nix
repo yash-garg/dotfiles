@@ -28,7 +28,6 @@ in
     services.openssh = enabled // {
       inherit (cfg) package openFirewall;
       settings = {
-        X11Forwarding = mkDefault true;
         PermitRootLogin = mkForce (bool-to-yes-no cfg.permitRootLogin);
         PasswordAuthentication = mkDefault cfg.passwordAuth;
         KbdInteractiveAuthentication = mkDefault cfg.passwordAuth;
