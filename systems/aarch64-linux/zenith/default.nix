@@ -58,6 +58,7 @@ in
         postgresCheck = host: group: {
           inherit group;
           name = "PostgreSQL";
+          interval = "60s";
           url =
             "http://${host}:${toString ports.prometheus}/api/v1/query?query="
             + escapeURL ''(pg_up{job="postgres_exporter"} == 1) and on (job, instance) (up{job="postgres_exporter"} == 1)'';
