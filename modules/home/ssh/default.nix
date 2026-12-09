@@ -17,6 +17,7 @@ with lib.${namespace};
     settings = {
       "*" = {
         AddKeysToAgent = "yes";
+        KexAlgorithms = "^mlkem768x25519-sha256";
         ServerAliveInterval = 60;
         SendEnv = [ "COLORTERM" ];
         SetEnv = {
