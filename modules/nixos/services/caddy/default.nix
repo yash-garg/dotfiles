@@ -48,6 +48,13 @@ let
   # Common utilities
   normalizeUpstream = u: if hasPrefix "http://" u || hasPrefix "https://" u then u else "http://${u}";
 
+  originTLS = optionalString cfg.requireHybridTLS ''
+    tls {
+      protocols tls1.3
+      curves x25519mlkem768
+    }
+  '';
+
   # Failover options for multiple upstreams
   failoverOpts = ''
     lb_policy first
@@ -64,21 +71,18 @@ let
   # Timeout options generator
   mkTimeoutOpts =
     {
-      usesTls ? false,
+      tlsServerName ? null,
       isWebSocket ? false,
-      tlsVersion ? "2",
       readTimeout ? "10s",
     }:
-    let
-      tlsConfig = optionalString usesTls ''
-        tls
-        tls_insecure_skip_verify
-        versions ${tlsVersion}
-      '';
-    in
     ''
       transport http {
-        ${tlsConfig}
+        ${optionalString (tlsServerName != null) ''
+          tls
+          tls_server_name ${tlsServerName}
+          tls_curves x25519mlkem768
+          versions ${if isWebSocket then "1.1" else "2"}
+        ''}
         read_timeout ${if isWebSocket then "0" else readTimeout}
         write_timeout ${if isWebSocket then "0" else "10s"}
         dial_timeout 3s
@@ -172,6 +176,7 @@ let
     if mode == "site" then
       ''
         ${host} {
+          ${originTLS}
           ${accessLog}
           ${handleContent}
         }
@@ -186,12 +191,12 @@ let
 
   # Server proxy for ingress (Zenith -> backend Caddy)
   mkServerProxy =
-    name: srv:
+    host: srv:
     let
+      matcher = "server_${replaceStrings [ "." ] [ "_" ] host}";
       hasMultiple = srv.fallback != null;
       upstreams = if hasMultiple then "${srv.address} ${srv.fallback}" else srv.address;
-      usesTls = hasInfix ":443" srv.address || hasPrefix "https://" srv.address;
-      hosts = concatStringsSep " " srv.hosts;
+      tlsServerName = if hasPrefix "https://" srv.address then host else null;
 
       headers = ''
         header_up Host {host}
@@ -201,8 +206,8 @@ let
       '';
     in
     ''
-      @${name} host ${hosts}
-      handle @${name} {
+      @${matcher} host ${host}
+      handle @${matcher} {
         @ws {
           header Connection *Upgrade*
           header Upgrade websocket
@@ -210,17 +215,15 @@ let
         reverse_proxy @ws ${upstreams} {
           ${headers}
           ${mkTimeoutOpts {
-            inherit usesTls;
+            inherit tlsServerName;
             isWebSocket = true;
-            tlsVersion = "1.1";
           }}
         }
         reverse_proxy ${upstreams} {
           ${headers}
           ${mkTimeoutOpts {
-            inherit usesTls;
+            inherit tlsServerName;
             inherit (srv) readTimeout;
-            tlsVersion = "2";
           }}
         }
       }
@@ -270,8 +273,12 @@ let
     in
     ''
       *.${domain} {
+        ${originTLS}
         ${accessLog}
-        ${concatStrings (mapAttrsToList mkServerProxy cfg.servers)}
+        ${concatMapStrings (
+          srv:
+          concatMapStrings (host: mkServerProxy host srv) (filter (host: getDomain host == domain) srv.hosts)
+        ) (attrValues cfg.servers)}
         ${concatStrings serviceHandles}
         handle {
           redir https://youtu.be/dQw4w9WgXcQ 301
@@ -341,6 +348,10 @@ in
   options.dots.services.caddy = {
     enable = mkEnableOption "Caddy reverse proxy";
     domain = mkOpt types.str "ipx.ovh" "Base domain";
+    requireHybridTLS = mkEnableOption "Require TLS 1.3 hybrid key exchange for managed origin sites";
+    ingressProxies =
+      mkOpt (types.listOf types.str) [ ]
+        "Ingress addresses trusted to supply X-Forwarded-For on HTTPS";
 
     auth = {
       enable = mkBoolOpt false "Enable forward auth";
@@ -376,7 +387,11 @@ in
       };
     };
 
-    networking.firewall.allowedTCPPorts = mkIf cfg.internal.enable [ cfg.internal.port ];
+    networking.firewall.interfaces.tailscale0.allowedTCPPorts =
+      mkIf (cfg.internal.enable && config.services.tailscale.enable)
+        [
+          cfg.internal.port
+        ];
 
     # Disable MPTCP for CVE-2026-98432
     # Caddy is directly vulnerable due to Go runtime binding MPTCP sockets
@@ -394,12 +409,23 @@ in
         environmentFile = config.sops.secrets.cf-env.path;
         globalConfig = ''
           acme_dns cloudflare {env.CF_DNS_API_TOKEN}
+          key_type p384
           email spam@${cfg.domain}
           metrics
           servers :443 {
             protocols h1 h2
-            trusted_proxies static ${concatStringsSep " " cloudflareIPs}
-            client_ip_headers CF-Connecting-IP
+            ${
+              if cfg.ingressProxies == [ ] then
+                ''
+                  trusted_proxies static ${concatStringsSep " " cloudflareIPs}
+                  client_ip_headers CF-Connecting-IP
+                ''
+              else
+                ''
+                  trusted_proxies static ${concatStringsSep " " cfg.ingressProxies}
+                  client_ip_headers X-Forwarded-For
+                ''
+            }
             trusted_proxies_strict
           }
           ${optionalString cfg.internal.enable ''

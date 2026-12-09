@@ -49,6 +49,8 @@ in
           url = "http://zenith.turtle-lake.ts.net:${toString ports.authelia}";
         };
         internal = enabled;
+        requireHybridTLS = true;
+        ingressProxies = homelab.zenith.tailnetAddresses;
       };
 
       minecraft-server = enabled // {

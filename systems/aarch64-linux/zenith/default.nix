@@ -120,6 +120,7 @@ in
 
         caddy = enabled // {
           domain = homeDomain;
+          requireHybridTLS = true;
           auth = enabled;
           internal = enabled;
           services = {
@@ -152,8 +153,8 @@ in
               ];
             };
             quasar = {
-              address = "http://[2405:201:4019:7033:5054:ff:fed0:31f1]:${toString ports.caddy}";
-              fallback = "http://${quasar}:${toString ports.caddy}";
+              address = "https://[${homelab.quasar.wanIPv6}]:443";
+              fallback = "https://${quasar}:443";
               hosts = [
                 "photos.${homeDomain}"
                 "books.${homeDomain}"
@@ -171,13 +172,13 @@ in
               ];
             };
             sftpgo = {
-              address = "http://${quasar}:${toString ports.caddy}";
+              address = "https://${quasar}:443";
               hosts = [ "fs.${homeDomain}" ];
               # Large uploads can stream for minutes before the first response.
               readTimeout = "0";
             };
             vortex = {
-              address = "http://vortex.${tailnet}:${toString ports.caddy}";
+              address = "https://${vortex}:443";
               hosts = [ "map.${homeDomain}" ];
             };
           };
@@ -297,7 +298,7 @@ in
             quasar-wan-ipv6 = {
               name = "WAN IPv6";
               group = "Quasar";
-              url = "tcp://[2405:201:4019:7033:5054:ff:fed0:31f1]:${toString ports.caddy}";
+              url = "tcp://[${homelab.quasar.wanIPv6}]:443";
             };
             prowlarr = {
               name = "Prowlarr";

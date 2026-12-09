@@ -11,6 +11,7 @@ let
   custom = lib.foldl' lib.recursiveUpdate { } [
     (import ../module { inherit lib; })
     (import ../ports)
+    (import ../homelab)
     (import ../trusted-proxies)
     (import ../nix-config)
   ];
