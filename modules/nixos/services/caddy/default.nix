@@ -62,8 +62,8 @@ let
     health_interval 10s
     health_timeout 3s
     fail_duration 5s
-    max_fails 5
-    unhealthy_latency 3s
+    # Skip a failed primary on the first retry, even for an isolated request.
+    max_fails 1
     lb_try_duration 10s
     lb_try_interval 10ms
   '';
