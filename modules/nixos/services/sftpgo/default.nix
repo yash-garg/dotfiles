@@ -27,7 +27,9 @@ let
       permissions = {
         "/" = [ "list" ];
       }
-      // genAttrs (map (name: "/${name}") shareNames) (_: permissions);
+      // genAttrs (map (name: "/${name}") shareNames) (
+        share: if elem share cfg.readOnlyShares then readPermissions else permissions
+      );
       filters = {
         web_client = lib.optional (name != "writers") "shares-disabled";
         # Dotfiles include the old server's history on these volumes.
@@ -66,6 +68,10 @@ in
     readerShares = mkOpt (types.listOf (
       types.enum (attrNames cfg.shares)
     )) [ ] "Shares that members of the readers group can list and download";
+    readOnlyShares =
+      mkOpt (types.listOf (
+        types.enum (attrNames cfg.shares)
+      )) [ ] "Shares that stay read-only for members of the writers group";
     writablePaths =
       mkOpt (types.listOf types.externalPath) (attrValues cfg.shares)
         "Directories to mount before startup and allow writes to inside the service sandbox";
@@ -102,6 +108,9 @@ in
       serviceConfig = {
         Restart = "on-failure";
         RestartSec = "15s";
+        # Readable uploads so Immich can scan the camera share (its service
+        # runs with PrivateUsers, so supplementary groups are not reliable).
+        UMask = mkForce "0022";
       };
     };
 

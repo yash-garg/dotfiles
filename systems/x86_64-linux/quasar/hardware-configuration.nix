@@ -46,6 +46,7 @@ in
       mounts = {
         "/mnt/backups" = "/mnt/user/backups";
         "/mnt/books" = "/mnt/user/data/media/books";
+        "/mnt/camera" = "/mnt/user/data/media/camera";
         "/mnt/documents" = "/mnt/user/documents";
         "/mnt/downloads" = "/mnt/user/downloads";
         "/mnt/media/main/movies" = "/mnt/user/data/media/movies";

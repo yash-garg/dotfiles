@@ -153,6 +153,7 @@ in
         users.yash = "writers";
         shares = {
           books = "/mnt/books";
+          camera = "/mnt/camera";
           documents = "/mnt/documents/documents/originals";
           downloads = "/mnt/downloads";
           media = "/mnt/media";
@@ -160,15 +161,20 @@ in
         };
         readerShares = [
           "books"
+          "documents"
           "downloads"
           "media"
+          "photos"
+        ];
+        readOnlyShares = [
+          "documents"
+          "photos"
         ];
         # /media is a virtual parent for three separately mounted NFS paths.
         writablePaths = with config.dots.services.sftpgo.shares; [
           books
-          documents
+          camera
           downloads
-          photos
           "${media}/main/movies"
           "${media}/main/tv"
           "${media}/samsung"
