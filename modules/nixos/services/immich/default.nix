@@ -16,6 +16,9 @@ in
     enable = mkEnableOption "Enable Immich: Photo Management System";
     domain = mkOpt types.str "ipx.ovh" "The domain name for the immich service";
     mediaDir = mkOpt types.str "/var/lib/immich" "The directory for the immich media";
+    externalDir =
+      mkOpt (types.nullOr types.str) null
+        "Directory used as an external library, backed up separately from mediaDir when backup is enabled";
     port = mkOpt types.int ports.immich.webui "Port for the immich service";
     backup = {
       enable = mkEnableOption "Enable restic backup for Immich";
@@ -126,6 +129,20 @@ in
           timerConfig.OnCalendar = "weekly";
         }
       );
+
+      restic.backups.immich-external =
+        mkIf (cfg.backup.enable && srv.restic.enable && cfg.externalDir != null)
+          (
+            srv.restic.mkBackup "immich-external" {
+              environmentFile = config.sops.secrets.immich-restic.path;
+              paths = [ cfg.externalDir ];
+              repository = "s3:${cfg.backup.url}/immich-backup-nova/external";
+              timerConfig = {
+                OnCalendar = "Sun *-*-* 03:00";
+                Persistent = true;
+              };
+            }
+          );
     };
 
     dots.services.caddy.services.photos = {
