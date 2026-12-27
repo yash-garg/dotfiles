@@ -1,0 +1,186 @@
+#!/bin/sh
+# Safe baseline configuration for JIDU6401 (Unit A "Aether").
+# Secrets (Wi-Fi PSK, root password hash, Tailscale auth/state) are intentionally
+# NOT included here; apply them post-flash. Wi-Fi ifaces stay disabled until then.
+
+# --- system ---------------------------------------------------------------
+uci set system.@system[0].hostname='Aether'
+uci set system.@system[0].timezone='IST-5:30'
+uci set system.@system[0].zonename='Asia/Kolkata'
+uci set system.ntp.enabled='1'
+
+# --- wireless (radios configured; PSK + enable handled post-flash) --------
+uci -q get wireless.radio0 >/dev/null || {
+	uci set wireless.radio0='wifi-device'
+	uci set wireless.radio0.type='mac80211'
+	uci set wireless.radio0.path='platform/soc/18000000.wifi'
+	uci set wireless.radio0.band='2g'
+}
+uci set wireless.radio0.country='IN'
+uci set wireless.radio0.channel='1'
+uci set wireless.radio0.htmode='HE20'
+uci set wireless.radio0.txpower='20'
+uci set wireless.radio0.disabled='0'
+
+uci -q get wireless.default_radio0 >/dev/null || {
+	uci set wireless.default_radio0='wifi-iface'
+	uci set wireless.default_radio0.device='radio0'
+	uci set wireless.default_radio0.network='lan'
+	uci set wireless.default_radio0.mode='ap'
+}
+uci set wireless.default_radio0.ssid='Aether'
+uci set wireless.default_radio0.encryption='psk2'
+uci set wireless.default_radio0.ocv='0'
+uci set wireless.default_radio0.disassoc_low_ack='0'
+uci set wireless.default_radio0.disabled='1'
+
+uci -q get wireless.radio1 >/dev/null || {
+	uci set wireless.radio1='wifi-device'
+	uci set wireless.radio1.type='mac80211'
+	uci set wireless.radio1.path='platform/soc/18000000.wifi+1'
+	uci set wireless.radio1.band='5g'
+}
+uci set wireless.radio1.country='IN'
+uci set wireless.radio1.channel='44'
+uci set wireless.radio1.htmode='HE80'
+uci set wireless.radio1.txpower='23'
+uci set wireless.radio1.disabled='0'
+
+uci -q get wireless.default_radio1 >/dev/null || {
+	uci set wireless.default_radio1='wifi-iface'
+	uci set wireless.default_radio1.device='radio1'
+	uci set wireless.default_radio1.network='lan'
+	uci set wireless.default_radio1.mode='ap'
+}
+uci set wireless.default_radio1.ssid='Aether'
+uci set wireless.default_radio1.encryption='psk2'
+uci set wireless.default_radio1.ocv='0'
+uci set wireless.default_radio1.disassoc_low_ack='0'
+uci set wireless.default_radio1.disabled='1'
+
+# --- network / firewall ---------------------------------------------------
+uci set network.globals.packet_steering='1'
+uci set firewall.@defaults[0].flow_offloading='0'
+uci set firewall.@defaults[0].flow_offloading_hw='0'
+
+uci -q delete firewall.tailscale
+uci set firewall.tailscale='zone'
+uci set firewall.tailscale.name='tailscale'
+uci set firewall.tailscale.device='tailscale0'
+uci set firewall.tailscale.input='ACCEPT'
+uci set firewall.tailscale.output='ACCEPT'
+uci set firewall.tailscale.forward='ACCEPT'
+uci set firewall.tailscale.masq='1'
+
+uci -q delete firewall.ts_wan
+uci set firewall.ts_wan='forwarding'
+uci set firewall.ts_wan.src='tailscale'
+uci set firewall.ts_wan.dest='wan'
+
+uci -q delete firewall.ts_lan
+uci set firewall.ts_lan='forwarding'
+uci set firewall.ts_lan.src='tailscale'
+uci set firewall.ts_lan.dest='lan'
+
+uci -q delete firewall.tailscale_allowed
+uci set firewall.tailscale_allowed='ipset'
+uci set firewall.tailscale_allowed.name='tailscale_allowed'
+uci set firewall.tailscale_allowed.match='mac'
+uci set firewall.tailscale_allowed.family='4'
+uci add_list firewall.tailscale_allowed.entry='9E:78:A1:84:DB:C7'
+uci add_list firewall.tailscale_allowed.entry='E6:79:D3:1C:59:BF'
+
+uci -q delete firewall.allow_tailscale_clients
+uci set firewall.allow_tailscale_clients='rule'
+uci set firewall.allow_tailscale_clients.name='Allow-Tailscale-Clients'
+uci set firewall.allow_tailscale_clients.src='lan'
+uci set firewall.allow_tailscale_clients.dest='tailscale'
+uci set firewall.allow_tailscale_clients.family='ipv4'
+uci set firewall.allow_tailscale_clients.proto='all'
+uci set firewall.allow_tailscale_clients.ipset='tailscale_allowed'
+uci set firewall.allow_tailscale_clients.target='ACCEPT'
+
+# --- dnsmasq: aliases, MagicDNS forward, static leases --------------------
+uci set dhcp.@dnsmasq[0].domain='lan'
+uci add_list dhcp.@dnsmasq[0].address='/aether.lan/192.168.1.1'
+uci add_list dhcp.@dnsmasq[0].address='/router.lan/192.168.1.1'
+uci add_list dhcp.@dnsmasq[0].address='/x2d.lan/192.168.1.223'
+uci add_list dhcp.@dnsmasq[0].address='/a1mini.lan/192.168.1.136'
+uci add_list dhcp.@dnsmasq[0].address='/stb.lan/192.168.1.184'
+uci add_list dhcp.@dnsmasq[0].server='/ts.net/100.100.100.100'
+uci add_list dhcp.@dnsmasq[0].rebind_domain='ts.net'
+
+for spec in \
+	'Bambu-X2D|9C:9D:07:15:7C:10|192.168.1.223' \
+	'Bambu-A1-Mini|E0:72:A1:A4:D3:E8|192.168.1.136' \
+	'Poco-F1|EE:30:46:DA:B8:56|192.168.1.106' \
+	'iPhone-17|E6:79:D3:1C:59:BF|192.168.1.190' \
+	'Watch-SE-3|62:0E:1C:79:29:38|192.168.1.194' \
+	'Mac|9E:78:A1:84:DB:C7|192.168.1.157' \
+	'Jio-STB|F0:96:02:CE:30:46|192.168.1.184'
+do
+	name="${spec%%|*}"
+	rest="${spec#*|}"
+	mac="${rest%%|*}"
+	ip="${rest#*|}"
+	uci add dhcp host >/dev/null
+	uci set dhcp.@host[-1].name="$name"
+	uci set dhcp.@host[-1].mac="$mac"
+	uci set dhcp.@host[-1].ip="$ip"
+	uci set dhcp.@host[-1].dns='1'
+done
+
+# --- SQM cake on wan ------------------------------------------------------
+uci -q delete sqm.eth1
+uci -q delete sqm.wan
+uci set sqm.wan='queue'
+uci set sqm.wan.enabled='1'
+uci set sqm.wan.interface='wan'
+uci set sqm.wan.download='175000'
+uci set sqm.wan.upload='180000'
+uci set sqm.wan.qdisc='cake'
+uci set sqm.wan.script='piece_of_cake.qos'
+uci set sqm.wan.qdisc_advanced='0'
+uci set sqm.wan.ingress_ecn='ECN'
+uci set sqm.wan.egress_ecn='ECN'
+uci set sqm.wan.qdisc_really_really_advanced='0'
+uci set sqm.wan.itarget='auto'
+uci set sqm.wan.etarget='auto'
+uci set sqm.wan.linklayer='ethernet'
+uci set sqm.wan.use_mq='0'
+
+# --- SSH: key-only (public key lives in /etc/dropbear/authorized_keys) ----
+uci set dropbear.main.enable='1'
+uci set dropbear.main.PasswordAuth='off'
+uci set dropbear.main.RootPasswordAuth='off'
+uci set dropbear.main.Port='22'
+chmod 0600 /etc/dropbear/authorized_keys 2>/dev/null
+
+# --- irqbalance -----------------------------------------------------------
+uci -q get irqbalance.irqbalance >/dev/null || uci set irqbalance.irqbalance='irqbalance'
+uci set irqbalance.irqbalance.enabled='1'
+
+# --- Tailscale memory cap (init script + /etc/rc.local persistence) -------
+if [ -f /etc/init.d/tailscale ] && ! grep -q 'GOMEMLIMIT=50MiB' /etc/init.d/tailscale; then
+	awk '/TS_DEBUG_FIREWALL_MODE/{print; print "  procd_append_param env GOMEMLIMIT=50MiB"; next}1' /etc/init.d/tailscale > /tmp/ts.tmp &&
+		mv /tmp/ts.tmp /etc/init.d/tailscale &&
+		chmod +x /etc/init.d/tailscale
+fi
+chmod 0755 /etc/rc.local 2>/dev/null
+
+uci commit system
+uci commit wireless
+uci commit network
+uci commit firewall
+uci commit sqm
+uci commit dhcp
+uci commit dropbear
+uci commit irqbalance
+
+/etc/init.d/net-led enable
+/etc/init.d/sqm enable
+/etc/init.d/irqbalance enable
+/etc/init.d/tailscale enable
+/etc/init.d/dropbear enable
+
+exit 0

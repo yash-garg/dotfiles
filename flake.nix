@@ -175,6 +175,8 @@
     nur.url = "github:nix-community/NUR";
     nur.inputs.flake-parts.follows = "flake-parts";
 
+    openwrt-imagebuilder.url = "github:astro/nix-openwrt-imagebuilder";
+
     rex.url = "https://pkgs.superlogical.com/rex/nix/preview.tar.gz";
     rex.inputs.nixpkgs.follows = "nixpkgs";
 

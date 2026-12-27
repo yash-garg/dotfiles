@@ -1,0 +1,4 @@
+if [ -f /etc/init.d/tailscale ] && ! grep -q "GOMEMLIMIT=50MiB" /etc/init.d/tailscale; then
+  awk '/TS_DEBUG_FIREWALL_MODE/{print; print "  procd_append_param env GOMEMLIMIT=50MiB"; next}1' /etc/init.d/tailscale > /tmp/ts.tmp && mv /tmp/ts.tmp /etc/init.d/tailscale && chmod +x /etc/init.d/tailscale && /etc/init.d/tailscale restart
+fi
+exit 0
