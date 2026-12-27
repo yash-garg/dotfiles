@@ -1,0 +1,54 @@
+name: Build OpenWrt JIDU6401 image
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/openwrt-image.yml"
+      - "flake.nix"
+      - "flake.lock"
+      - "overlays/openwrt-imagebuilder/**"
+      - "packages/openwrt-idu6401/**"
+permissions:
+  contents: read
+
+concurrency:
+  group: openwrt-image-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+
+      - name: Build image
+        run: |
+          out="$(nix build --no-link --print-out-paths .#openwrt-idu6401)"
+          mkdir -p dist
+          cp -aL "$out"/. dist/
+          chmod -R u+w dist
+          ls -lh dist/
+
+      - name: Verify outputs
+        run: |
+          cd dist
+          sha256sum -c sha256sums
+          grep -E 'vantage|tailscale|sqm' *.manifest
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: openwrt-25.12.7-jidu6j01
+          path: |
+            dist/*.bin
+            dist/*.manifest
+            dist/sha256sums
+            dist/profiles.json
+            dist/*.bom.cdx.json
+          if-no-files-found: error
+          retention-days: 30
