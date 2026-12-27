@@ -35,6 +35,7 @@ in
         ExecStart = ''
           ${pkgs.prometheus-nvidia-gpu-exporter}/bin/nvidia_gpu_exporter \
             --web.listen-address=127.0.0.1:${toString cfg.port} \
+            --collect.backend=exec \
             --nvidia-smi-command /run/current-system/sw/bin/nvidia-smi
         '';
         Restart = "on-failure";

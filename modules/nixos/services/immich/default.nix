@@ -80,7 +80,7 @@ in
         redis = enabled;
         settings = {
           backup.database.enabled = true;
-          machineLearning.urls = [ config.services.immich.environment.IMMICH_MACHINE_LEARNING_URL ];
+          machineLearning.urls = [ config.services.immich.environment.IMMICH_CONFIG_MACHINE_LEARNING_URLS ];
           job = {
             faceDetection.concurrency = 10;
             thumbnailGeneration.concurrency = 50;
