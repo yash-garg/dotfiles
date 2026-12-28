@@ -10,6 +10,7 @@
   { "action": "subagent",  "resource": "*", "effect": "allow" },
   { "action": "execute",   "resource": "*", "effect": "allow" },
 
+  { "action": "shell", "resource": "sudo *",         "effect": "ask" },
   { "action": "shell", "resource": "*",              "effect": "allow" },
   { "action": "shell", "resource": "git status *",   "effect": "allow" },
   { "action": "shell", "resource": "git diff *",     "effect": "allow" },
@@ -55,7 +56,6 @@
   { "action": "shell", "resource": "sed -i*",        "effect": "deny" },
   { "action": "shell", "resource": "find *",         "effect": "deny" },
   { "action": "shell", "resource": "git push *",     "effect": "deny" },
-  { "action": "shell", "resource": "sudo *",         "effect": "deny" },
   { "action": "shell", "resource": "rm -rf /",       "effect": "deny" },
   { "action": "shell", "resource": "rm -rf /*",      "effect": "deny" },
   { "action": "shell", "resource": "shutdown *",     "effect": "deny" },
