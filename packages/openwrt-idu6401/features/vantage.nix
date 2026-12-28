@@ -1,7 +1,7 @@
 { fetchurl, runCommand }:
 let
-  version = "1.4.1-r1";
-  baseUrl = "https://anothadev.github.io/luci-theme-vantage/25.12";
+  version = "1.5.0-r1";
+  baseUrl = "https://github.com/anothaDev/luci-theme-vantage/releases/download/v1.5.0";
 
   signingKey = fetchurl {
     url = "https://anothadev.github.io/luci-theme-vantage/vantage-signing.pem";
@@ -48,7 +48,7 @@ in
   extraPackages = {
     luci-theme-vantage = mkPackage {
       name = "luci-theme-vantage";
-      sha256 = "sha256-6QBVhiSj8L6qTHABnqvkembWQc1ST8ttsBZdgU5wTKI=";
+      sha256 = "sha256-sE+Yttnkq1MJVcuXL0r+hpCV98njvmDITpDTwhJc+3w=";
       depends = [
         "libc"
         "luci-base"
@@ -56,7 +56,7 @@ in
     };
     luci-app-vantage = mkPackage {
       name = "luci-app-vantage";
-      sha256 = "sha256-Q+1vqColHxzT35umVOX0pbMDgxuTBLH+XPj+IZQTWVs=";
+      sha256 = "sha256-ApHTw1Jp3sxKur27zCVfZg9OYe4E3X5bn8N4cA6izZ0=";
       depends = [
         "libc"
         "luci-base"
