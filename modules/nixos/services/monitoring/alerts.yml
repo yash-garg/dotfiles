@@ -36,6 +36,15 @@ groups:
         annotations:
           summary: 'The exporter at {{ $labels.instance }} cannot confirm PostgreSQL is up'
           description: 'Check postgresql.service and the exporter journal on {{ $externalLabels.host }}.'
+      - alert: JioRegistrationDown
+        expr: (up{job="asterisk"} == 1) unless on (job, instance) (asterisk_pjsip_outbound_registration_status{job="asterisk"} == 1)
+        # Jio can refuse to register for a few minutes after an Asterisk restart.
+        for: 10m
+        labels:
+          severity: critical
+        annotations:
+          summary: Asterisk is not registered with Jio, so the landline is unreachable
+          description: 'Run `asterisk -rx "pjsip show registrations"` on {{ $externalLabels.host }}.'
       - alert: PrometheusRuleEvaluationFailed
         expr: increase(prometheus_rule_evaluation_failures_total{alias="prometheus"}[10m]) > 0
         labels:

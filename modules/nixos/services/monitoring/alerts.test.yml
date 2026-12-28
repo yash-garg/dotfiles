@@ -46,6 +46,24 @@ tests:
       - expr: 'ALERTS{alertstate="firing"}'
         eval_time: 17m
         exp_samples: []
+  - name: Jio registration that is rejected or never reported
+    interval: 1m
+    input_series:
+      - series: 'up{job="asterisk",instance="rejected"}'
+        values: '1x12'
+      - series: 'asterisk_pjsip_outbound_registration_status{job="asterisk",instance="rejected"}'
+        values: '2x12'
+      - series: 'up{job="asterisk",instance="missing"}'
+        values: '1x12'
+      - series: 'up{job="asterisk",instance="registered"}'
+        values: '1x12'
+      - series: 'asterisk_pjsip_outbound_registration_status{job="asterisk",instance="registered"}'
+        values: '1x12'
+    promql_expr_test:
+      - expr: 'count(ALERTS{alertname="JioRegistrationDown",alertstate="firing"})'
+        eval_time: 11m
+        exp_samples:
+          - { labels: '{}', value: 2 }
   - name: Missing database metric while the exporter still responds
     interval: 1m
     input_series:
