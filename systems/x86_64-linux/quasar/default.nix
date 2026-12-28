@@ -159,6 +159,7 @@ in
           downloads = "/mnt/downloads";
           media = "/mnt/media";
           photos = "/mnt/photos";
+          recordings = "/var/spool/asterisk/monitor"; # call recordings, writers only
         };
         readerShares = [
           "books"
@@ -170,6 +171,7 @@ in
         readOnlyShares = [
           "documents"
           "photos"
+          "recordings"
         ];
         # /media is a virtual parent for three separately mounted NFS paths.
         writablePaths = with config.dots.services.sftpgo.shares; [
