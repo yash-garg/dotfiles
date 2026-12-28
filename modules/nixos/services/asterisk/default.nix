@@ -49,10 +49,6 @@ in
       ];
       allowedUDPPortRanges = [
         {
-          from = 10000;
-          to = 20000;
-        }
-        {
           # Keep this in sync with config/rtp.conf.
           from = 52000;
           to = 52200;
@@ -72,6 +68,7 @@ in
         "modules.conf" = ./config/modules.conf;
         "http.conf" = ./config/http.conf;
         "rtp.conf" = ./config/rtp.conf;
+        "indications.conf" = ./config/indications.conf;
       };
     };
   };
