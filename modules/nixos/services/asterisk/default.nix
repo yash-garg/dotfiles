@@ -56,6 +56,18 @@ in
       ];
     };
 
+    # Delete call recordings after 90 days.
+    systemd.tmpfiles.rules = [ "e /var/spool/asterisk/monitor - - - 90d" ];
+
+    # Served by the localhost-only HTTP server in config/http.conf.
+    services.prometheus.scrapeConfigs = [
+      {
+        job_name = "asterisk";
+        metrics_path = "/asterisk/metrics";
+        static_configs = [ { targets = [ "127.0.0.1:8088" ]; } ];
+      }
+    ];
+
     services.asterisk = enabled // {
       package = pkgs.asterisk;
       # The NixOS skeleton copies symlinks only once; old store targets can be GCed.
@@ -69,6 +81,7 @@ in
         "http.conf" = ./config/http.conf;
         "rtp.conf" = ./config/rtp.conf;
         "indications.conf" = ./config/indications.conf;
+        "prometheus.conf" = ./config/prometheus.conf;
       };
     };
   };

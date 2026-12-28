@@ -1,0 +1,366 @@
+{
+  "uid": "homelab-asterisk",
+  "title": "Asterisk / Calls",
+  "schemaVersion": 39,
+  "tags": [
+    "homelab",
+    "asterisk"
+  ],
+  "time": {
+    "from": "now-7d",
+    "to": "now"
+  },
+  "refresh": "1m",
+  "templating": {
+    "list": [
+      {
+        "name": "journal",
+        "type": "datasource",
+        "query": "loki",
+        "label": "Logs",
+        "current": {
+          "text": "Loki (quasar)",
+          "value": "Loki (quasar)"
+        },
+        "regex": "/quasar/"
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Jio registration",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "P21E433C95311AC4A"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max(asterisk_pjsip_outbound_registration_status)",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No data",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Unregistered",
+                  "color": "red"
+                },
+                "1": {
+                  "text": "Registered",
+                  "color": "green"
+                },
+                "2": {
+                  "text": "Rejected",
+                  "color": "red"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "graphMode": "none"
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Linphone",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "P21E433C95311AC4A"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max(asterisk_endpoints_state{resource=\"linphone\"})",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No data",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Unknown",
+                  "color": "orange"
+                },
+                "1": {
+                  "text": "Offline",
+                  "color": "red"
+                },
+                "2": {
+                  "text": "Online",
+                  "color": "green"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "graphMode": "none"
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Active calls",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "P21E433C95311AC4A"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(asterisk_calls_count)",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No data",
+          "mappings": []
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "graphMode": "none"
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Asterisk uptime",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "P21E433C95311AC4A"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max(asterisk_core_uptime_seconds)",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "No data",
+          "mappings": []
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "graphMode": "none"
+      }
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Calls by direction",
+      "datasource": {
+        "type": "loki",
+        "uid": "${journal}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (dir) (count_over_time({unit=\"asterisk.service\"} |= \"calllog \" | logfmt [$__auto]))",
+          "legendFormat": "{{dir}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Talk time by direction",
+      "datasource": {
+        "type": "loki",
+        "uid": "${journal}"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 4,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (dir) (sum_over_time({unit=\"asterisk.service\"} |= \"calllog \" | logfmt | talk!=\"\" | unwrap talk | __error__=\"\" [$__auto]))",
+          "legendFormat": "{{dir}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Jitter and round trip time",
+      "datasource": {
+        "type": "loki",
+        "uid": "${journal}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 12,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max(max_over_time({unit=\"asterisk.service\"} |= \"calllog \" | logfmt | jitter!=\"\" | unwrap jitter | __error__=\"\" [$__auto]))",
+          "legendFormat": "jitter"
+        },
+        {
+          "refId": "B",
+          "expr": "max(max_over_time({unit=\"asterisk.service\"} |= \"calllog \" | logfmt | rtt!=\"\" | unwrap rtt | __error__=\"\" [$__auto]))",
+          "legendFormat": "rtt"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Packets lost per call",
+      "datasource": {
+        "type": "loki",
+        "uid": "${journal}"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 12,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max(max_over_time({unit=\"asterisk.service\"} |= \"calllog \" | logfmt | loss!=\"\" | unwrap loss | __error__=\"\" [$__auto]))",
+          "legendFormat": "loss"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 9,
+      "type": "logs",
+      "title": "Recent calls",
+      "datasource": {
+        "type": "loki",
+        "uid": "${journal}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 20,
+        "w": 24,
+        "h": 10
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "{unit=\"asterisk.service\"} |= \"calllog \" | logfmt | line_format \"{{.dir}}  {{.from}} -> {{.to}}  {{.status}}  talk={{.talk}}s  {{.rec}}\""
+        }
+      ],
+      "options": {
+        "showTime": true,
+        "sortOrder": "Descending",
+        "wrapLogMessage": true
+      }
+    }
+  ]
+}
