@@ -2,6 +2,8 @@
   lib,
   stdenv,
   fetchurl,
+  fetchFromGitHub,
+  python3,
   openwrtImagebuilder,
   openwrtImagebuilderPkgs,
   runCommand,
@@ -10,6 +12,10 @@
 let
   vantage = import ./features/vantage.nix {
     inherit fetchurl runCommand;
+  };
+
+  regulatoryDb = import ./features/regulatory-db.nix {
+    inherit fetchFromGitHub python3 runCommand;
   };
 
   mergeFiles = import ./merge-files.nix {
@@ -21,6 +27,7 @@ let
     sources = [
       ./files
       vantage.files
+      regulatoryDb.files
     ];
     modes = {
       "etc/uci-defaults/99-idu6401" = "0755";
@@ -30,6 +37,7 @@ let
       "etc/dropbear/authorized_keys" = "0600";
       "etc/apk/keys/vantage-signing.pem" = "0644";
       "etc/apk/repositories.d/customfeeds.list" = "0644";
+      "lib/firmware/regulatory.db" = "0644";
     };
   };
 

@@ -41,8 +41,8 @@ uci -q get wireless.radio1 >/dev/null || {
 	uci set wireless.radio1.band='5g'
 }
 uci set wireless.radio1.country='IN'
-uci set wireless.radio1.channel='44'
-uci set wireless.radio1.htmode='HE80'
+uci set wireless.radio1.channel='100'
+uci set wireless.radio1.htmode='HE160'
 uci set wireless.radio1.txpower='23'
 uci set wireless.radio1.disabled='0'
 
@@ -167,6 +167,9 @@ if [ -f /etc/init.d/tailscale ] && ! grep -q 'GOMEMLIMIT=50MiB' /etc/init.d/tail
 		chmod +x /etc/init.d/tailscale
 fi
 chmod 0755 /etc/rc.local 2>/dev/null
+
+# Keep custom regulatory.db across sysupgrades (ETSI DFS region for IN -> 160 MHz ch100)
+grep -q '^/lib/firmware/regulatory.db$' /etc/sysupgrade.conf 2>/dev/null || echo '/lib/firmware/regulatory.db' >> /etc/sysupgrade.conf
 
 uci commit system
 uci commit wireless
