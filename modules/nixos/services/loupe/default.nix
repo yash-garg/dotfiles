@@ -17,6 +17,7 @@ in
     subdomain = mkOpt types.str "dcim" "The subdomain for the loupe service";
     dir = mkOpt types.str "/mnt/camera" "Root directory of camera photos to serve";
     cacheDir = mkOpt types.str "/var/cache/loupe" "Cache directory for thumbnails, previews, and EXIF index";
+    dataDir = mkOpt types.str "/var/lib/loupe" "Persistent data directory for share links";
     port = mkOpt types.int ports.loupe "Port for the loupe service";
     rescanInterval = mkOpt types.str "60s" "Background rescan interval";
     user = mkOpt types.str "loupe" "User account under which loupe runs";
@@ -41,6 +42,7 @@ in
         inherit (cfg)
           dir
           cacheDir
+          dataDir
           rescanInterval
           user
           group

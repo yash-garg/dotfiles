@@ -507,11 +507,11 @@
       },
       "locked": {
         "dir": "loupe",
-        "lastModified": 1798917181,
-        "narHash": "sha256-SkBwXt4QvbMR0E0MYJJbVQ+LSY4kEQXC6W8VysPGHEU=",
+        "lastModified": 1798918113,
+        "narHash": "sha256-y6sPsZSAK2pv/wxkuTofAl/vsFuTMxGWrg38vDxMzzc=",
         "owner": "yash-garg",
         "repo": "vibes",
-        "rev": "79ffdb35ee8235ea72650a5a8b1003e8b420e278",
+        "rev": "fbfb10a8c929c149331941f3126e39f804cdb914",
         "type": "github"
       },
       "original": {

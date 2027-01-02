@@ -42,6 +42,7 @@ in
           "books-users"
         ];
       }
+      (bypass "dcim" [ "^/s(/.*)?$" ])
       (bypass "links" [ "^/api(/.*)?$" ])
       (bypass "paperless" [
         "^/api(/.*)?$"
