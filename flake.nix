@@ -41,6 +41,7 @@
           disko.nixosModules.disko
           golink.nixosModules.default
           lanzaboote.nixosModules.lanzaboote
+          loupe.nixosModules.default
           nix-index-database.nixosModules.nix-index
           nixos-cosmic.nixosModules.default
           nixos-generators.nixosModules.all-formats
@@ -154,6 +155,10 @@
     lanzaboote.url = "github:nix-community/lanzaboote/v0.4.3";
     lanzaboote.inputs.nixpkgs.follows = "nixpkgs";
     lanzaboote.inputs.flake-parts.follows = "flake-parts";
+
+    loupe.url = "github:yash-garg/vibes?dir=loupe";
+    loupe.inputs.nixpkgs.follows = "nixpkgs";
+    loupe.inputs.flake-utils.follows = "flake-utils";
 
     nix-index-database.url = "github:nix-community/nix-index-database";
     nix-index-database.inputs.nixpkgs.follows = "nixpkgs";

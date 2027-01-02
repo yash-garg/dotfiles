@@ -108,9 +108,8 @@ in
       serviceConfig = {
         Restart = "on-failure";
         RestartSec = "15s";
-        # Readable uploads so Immich can scan the camera share (its service
-        # runs with PrivateUsers, so supplementary groups are not reliable).
-        UMask = mkForce "0022";
+        # Group-writable uploads so Loupe can also write to the camera share.
+        UMask = mkForce "0002";
       };
     };
 

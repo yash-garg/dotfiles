@@ -496,6 +496,31 @@
         "type": "github"
       }
     },
+    "loupe": {
+      "inputs": {
+        "flake-utils": [
+          "flake-utils"
+        ],
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "dir": "loupe",
+        "lastModified": 1798917181,
+        "narHash": "sha256-SkBwXt4QvbMR0E0MYJJbVQ+LSY4kEQXC6W8VysPGHEU=",
+        "owner": "yash-garg",
+        "repo": "vibes",
+        "rev": "79ffdb35ee8235ea72650a5a8b1003e8b420e278",
+        "type": "github"
+      },
+      "original": {
+        "dir": "loupe",
+        "owner": "yash-garg",
+        "repo": "vibes",
+        "type": "github"
+      }
+    },
     "nix-index-database": {
       "inputs": {
         "nixpkgs": [
@@ -805,6 +830,7 @@
         "golink": "golink",
         "home-manager": "home-manager",
         "lanzaboote": "lanzaboote",
+        "loupe": "loupe",
         "nix-index-database": "nix-index-database",
         "nixos-cosmic": "nixos-cosmic",
         "nixos-generators": "nixos-generators",

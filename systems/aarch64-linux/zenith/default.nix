@@ -157,6 +157,7 @@ in
               fallback = "https://${quasar}:443";
               hosts = [
                 "photos.${homeDomain}"
+                "dcim.${homeDomain}"
                 "books.${homeDomain}"
                 "meals.${homeDomain}"
                 "rss.${homeDomain}"
@@ -258,6 +259,13 @@ in
               group = "Zenith";
               url = "http://localhost:${toString ports.lldap}";
             };
+            loupe =
+              (queryCheck "Loupe" (prometheusQuery quasar)
+                ''node_systemd_unit_state{alias="node-exporter",name="loupe.service",state="active"} == 1''
+              )
+              // {
+                group = "Quasar";
+              };
             redis-authelia = {
               name = "Redis";
               group = "Zenith";

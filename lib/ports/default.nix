@@ -50,6 +50,7 @@
     linkding = 9042;
     lldap = 9043;
     loki = 9044;
+    loupe = 9075;
     mealie = 9045;
     minecraft = 25565;
     miniflux = 9047;

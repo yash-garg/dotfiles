@@ -111,7 +111,11 @@ in
       immich = enabled // {
         backup = enabled;
         mediaDir = "/mnt/photos";
-        externalDir = "/mnt/camera";
+      };
+
+      loupe = enabled // {
+        backup = enabled;
+        dir = "/mnt/camera";
       };
 
       mealie = enabled;
